@@ -18,11 +18,11 @@ Note:
 - potential: additional installable capacity based on the estimated economic potential of biomass power plant expansion, based on Portugal-Pereira, Joana, Soria, Rafael, et al, 2015
 
 """
-import pandas as pd
-
 import sys
 
-sys.path.append('..\\')
+import pandas as pd
+
+sys.path.append('../')
 from power_plants.get_installed_capacity import get_installed_cap_per_type_state_aneel
 from utility_for_data import translate_pt_to_en_df, create_folder, plot_setting
 

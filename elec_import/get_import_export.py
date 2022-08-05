@@ -17,17 +17,17 @@ Source:
 - hourly, four regions in SIN
 - unit, MWh
 """
-import os
-import pandas as pd
-import numpy as np
 import glob
-import seaborn as sns
-import matplotlib.pyplot as plt
 import json
-
+import os
 import sys
 
-sys.path.append('..\\')
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
+sys.path.append('../')
 from utility_for_data import (translate_pt_to_en_df, hourly_timestamp_for_given_year, fill_nan_7_days_in_df,
                                    create_folder, plot_setting, set_plot_style)
 
@@ -40,7 +40,7 @@ def get_international_transmission_hourly(year=None):
     except FileNotFoundError:
         create_folder('resource')
         files = glob.glob(
-            f'{os.path.dirname(os.path.realpath(__file__))}\\raw\\*_Simples_Intercâmbio_de_Energia_Barra_Hora_Full_Data_data.csv')
+            f'{os.path.dirname(os.path.realpath(__file__))}/raw/*_Simples_Intercâmbio_de_Energia_Barra_Hora_Full_Data_data.csv')
         datasets = []
         for fn in files:
             temp = pd.read_csv(fn,

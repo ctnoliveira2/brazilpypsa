@@ -9,15 +9,20 @@ __date__ = '27.10.2021'
 __status__ = 'dev'  # options are: dev, test, prod
 __copyright__ = 'DLR'
 
+import decimal
 import os
+
+import numpy as np
+import pandas as pd
+from matplotlib.pyplot import rcParams
+from matplotlib.pyplot import style
+from matplotlib.pyplot import subplots
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap
-import pandas as pd
-import numpy as np
-from matplotlib.pyplot import rcParams, style, subplots
-from shapely.geometry import Point, LineString
-import decimal
-from sklearn import preprocessing, svm
+from shapely.geometry import LineString
+from shapely.geometry import Point
+from sklearn import preprocessing
+from sklearn import svm
 
 import app_config_data
 
@@ -43,7 +48,7 @@ def translate_pt_to_en_df(df, col_name):
     """
     # %% read in translation configuration file
     # get the directory of module which is running + the translation file name
-    trans_cfg = read_yaml(file=f'{os.path.dirname(os.path.realpath(__file__))}\\{app_config_data.trans_file}')
+    trans_cfg = read_yaml(file=f'{os.path.dirname(os.path.realpath(__file__))}/{app_config_data.trans_file}')
     # convert the duplicated key-value translation, see trans_PT_to_EN.yaml
     for k, v in trans_cfg.items():
         if not isinstance(v, CommentedMap):
@@ -196,7 +201,7 @@ def read_config(scenario_file=None):
     Args:
         - scenario_file: file name of scenario yaml file, should be "XXX.yaml"
     """
-    default_file = f'{os.path.dirname(os.path.realpath(__file__))}\\{app_config_data.plot_color_name}'
+    default_file = f'{os.path.dirname(os.path.realpath(__file__))}/{app_config_data.plot_color_name}'
     default = read_yaml(default_file)
     if scenario_file:
         scenario = read_yaml(scenario_file)
@@ -259,7 +264,7 @@ def sin_state_region_mapping():
 
     # read in translation file: full name to abbreviations
     # get the directory of module which is running + the translation file name
-    trans_cfg = read_yaml(file=f'{os.path.dirname(os.path.realpath(__file__))}\\{app_config_data.trans_file}')
+    trans_cfg = read_yaml(file=f'{os.path.dirname(os.path.realpath(__file__))}/{app_config_data.trans_file}')
 
     # get the translation from full region name in English to short name
     trans_region = trans_cfg['region_en']

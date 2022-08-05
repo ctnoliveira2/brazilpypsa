@@ -18,19 +18,19 @@ Assumptions:
 """
 
 import os
-import pandas as pd
-import numpy as np
-from shapely.geometry import Point  # Shapely for converting latitude/longitude to geometry
-import geopandas as gpd  # To create GeoDataFrame
-from geopy.geocoders import Nominatim
-from geopy.extra.rate_limiter import RateLimiter
-from shapely import wkt  # Well Known Text (WKT)
-import matplotlib.pyplot as plt
-import matplotlib.patches as patches
-
 import sys
 
-sys.path.append('..\\')
+import geopandas as gpd  # To create GeoDataFrame
+import matplotlib.patches as patches
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from geopy.extra.rate_limiter import RateLimiter
+from geopy.geocoders import Nominatim
+from shapely import wkt  # Well Known Text (WKT)
+from shapely.geometry import Point  # Shapely for converting latitude/longitude to geometry
+
+sys.path.append('../')
 from utility_for_data import (read_config, translate_pt_to_en_df, plot_setting, create_folder,
                                    sin_state_region_mapping_in_series, plot_clustered_stacked_bar)
 from node.create_node import get_node_by_state
@@ -182,8 +182,8 @@ def read_aneel_raw():
         - output: geopandas
     """
     try:
-        df = pd.read_csv(f'{os.path.dirname(os.path.realpath(__file__))}\\resource'
-                         f'\\convert_ANEEL_geolocation_added_state_updated_2021_06.csv')
+        df = pd.read_csv(f'{os.path.dirname(os.path.realpath(__file__))}/resource'
+                         f'/convert_ANEEL_geolocation_added_state_updated_2021_06.csv')
         df['start_time'] = pd.to_datetime(df['start_time'])
         df['end_time'] = pd.to_datetime(df['end_time'])
         # use wkt.loads to deserialize a string and get a new geometric object of the appropriate type
@@ -193,7 +193,7 @@ def read_aneel_raw():
     except FileNotFoundError:
         create_folder('resource')
         # read-in raw data and translate the columns name
-        input_path = f'{os.path.dirname(os.path.realpath(__file__))}\\raw\\raw_2021_06_ANEEL_BD SIGA_09062021.xlsx'
+        input_path = f'{os.path.dirname(os.path.realpath(__file__))}/raw/raw_2021_06_ANEEL_BD SIGA_09062021.xlsx'
         data = pd.read_excel(input_path, skiprows=1, na_values='-', decimal=',')
 
         # translate the PT words
@@ -334,9 +334,9 @@ def get_installed_cap_per_type_state_aneel(base_year):
     """
     try:
         output = pd.read_csv(
-            f'{os.path.dirname(os.path.realpath(__file__))}\\results\\ANEEL_powerplants_per_state_per_type_reference_year_{base_year}.csv')
+            f'{os.path.dirname(os.path.realpath(__file__))}/results/ANEEL_powerplants_per_state_per_type_reference_year_{base_year}.csv')
     except FileNotFoundError:
-        create_folder(f'{os.path.dirname(os.path.realpath(__file__))}\\results')
+        create_folder(f'{os.path.dirname(os.path.realpath(__file__))}/results')
         # the phase of the plant with "operation"
         existed = get_installed_cap_per_plant_aneel(base_year, current=True)
         # the phase of the plant with all phase based on the phase
@@ -355,62 +355,13 @@ def get_installed_cap_per_type_state_aneel(base_year):
         output['reference_year'] = base_year
 
         output.to_csv(
-            f'{os.path.dirname(os.path.realpath(__file__))}\\results\\ANEEL_powerplants_per_state_per_type_reference_year_{base_year}.csv',
+            f'{os.path.dirname(os.path.realpath(__file__))}/results/ANEEL_powerplants_per_state_per_type_reference_year_{base_year}.csv',
             index=False)
 
     return output
 
 
 # % plotting
-def plot_pie_chart_map():
-    # TODO: WIP
-    assert NotImplementedError
-
-    # # draw base map
-    fig, ax = plot_setting()
-    node = get_node_by_state()
-    # ax = node.plot(ax=ax, color='white', edgecolor='grey', linewidth=0.5, zorder=1)
-    # gdf = gpd.GeoDataFrame(installed, geometry=gpd.points_from_xy(installed.x, installed.y))
-    installed = read_aneel_raw().groupby(['type', 'state']
-                                         ).sum()['capacity'].reset_index().rename(columns={'state': 'name'}
-                                                                                  ).merge(node, on='name')
-    installed = gpd.GeoDataFrame(installed, geometry='geometry')
-    cfg = read_config()
-    tech_color = cfg["tech_color"]
-    nice_name = cfg["nice_name"]
-
-    from mpl_toolkits.basemap import Basemap
-    # inspiration: https://stackoverflow.com/questions/51409257/exploding-wedges-of-pie-chart-when-plotting-them-on-a-map-python-matplotlib
-    # initialize the background map
-    x1 = -35
-    x2 = 7.5
-    y1 = -79
-    y2 = -31
-    m = Basemap(ax=ax, projection='merc', llcrnrlat=x1, urcrnrlat=x2, llcrnrlon=y1, urcrnrlon=y2, resolution="c",
-                lon_0=-95)
-    # draw coastlines.
-    m.drawcoastlines(linewidth=0.1, color="black")
-    # country color
-    m.drawcountries(linewidth=1, linestyle='solid', color='grey')
-    m.drawstates(color='lightgrey', linewidth=1)
-    # m.drawmapboundary(fill_color='#A6CAE0', linewidth=0)
-
-    # inspiration: https://stackoverflow.com/questions/56277645/pie-charts-and-geopandas-map
-    # val = installed.query("name=='AM'")
-    # x_coord = val['x'].unique()[0]
-    # y_coord = val['y'].unique()[0]
-    # wedges = plt.pie(val['capacity'])
-    # total = val['capacity'].sum() / 200
-    # piecolors = [tech_color[tech] for tech in val['type']]
-    # # ax = node.plot(ax=ax, color='white', edgecolor='grey', linewidth=0.5, zorder=100)
-    # node.plot(ax=ax, zorder=1, edgecolor='black')
-    # for j in range(len(val)):
-    #     m.scatter([x_coord], [y_coord], marker=(wedges[0][j].get_path().vertices.tolist()),
-    #                facecolor=piecolors[j], s=total,
-    #                linewidth=0.5, alpha=.7
-    #                )
-    # plt.show()
-
 
 def plot_pie_per_state_aneel():
     create_folder('resource')

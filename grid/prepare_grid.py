@@ -34,24 +34,24 @@ Abbreviations:
     - s: substations
     - pp: power plants
 """
+import glob
+import logging
 # TODO: compare or compensate the info with the ONS data
 # short comparison: EPE (operation) -> 1586 pieces; ONS (only operation) -> 2007
 # ONS dataset has the information of "Line type (AC, DC, or line extension)"
 import os
-import pandas as pd
-import geopandas as gpd
-import numpy as np
-import pypsa
-import fiona
-import shapely
-import glob
-import logging
-import matplotlib.pyplot as plt
-from shapely.geometry import Point
-
 import sys
 
-sys.path.append('..\\')
+import fiona
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pypsa
+import shapely
+from shapely.geometry import Point
+
+sys.path.append('../')
 from utility_for_data import (read_config, create_folder, translate_pt_to_en_df, cut_linestring,
                               float_range, plot_setting)
 from node.create_node import get_node_by_state
@@ -109,10 +109,10 @@ def read_shp_line_subs_from_epe(shp_kind_en):
 def read_shp_power_plants_from_epe():
     try:
         gdf = gpd.read_file(
-            f'{os.path.dirname(os.path.realpath(__file__))}\\resource\\EPE_power_plants_operation_and_construction_epsg4087.shp')
+            f'{os.path.dirname(os.path.realpath(__file__))}/resource/EPE_power_plants_operation_and_construction_epsg4087.shp')
         gdf['start_time'] = pd.to_datetime(gdf['start_time'])
     except (FileNotFoundError, fiona.errors.DriverError) as e:
-        create_folder(f'{os.path.dirname(os.path.realpath(__file__))}\\resource')
+        create_folder(f'{os.path.dirname(os.path.realpath(__file__))}/resource')
         # the "phase" and "shp" is extracted from the filename of shapefile
         phase = {'Base_Existente': 'operation',
                  'Expansão_Planejada': 'construction'}
@@ -142,7 +142,7 @@ def read_shp_power_plants_from_epe():
         gdf = gdf.drop(['Shape_STLe', 'created_da', 'created_us', 'last_edite', 'last_edi_1'], axis=1, errors='ignore')
         # store the processed shapefile - translation, drop unwanted columns, add phase information
         gdf.to_file(
-            f'{os.path.dirname(os.path.realpath(__file__))}\\resource\\EPE_power_plants_operation_and_construction_epsg4087.shp')
+            f'{os.path.dirname(os.path.realpath(__file__))}/resource/EPE_power_plants_operation_and_construction_epsg4087.shp')
 
     return gdf
 
@@ -305,7 +305,7 @@ def join_start_end_in_line_with_substations_and_power_plants(init_distance=1000)
     l.loc[multi_linestring.index] = revise_multi_linestring
 
     # find out those LineString which is closed and open them but cut the string to half
-    closed_string = l[l.apply(lambda row: gpd.GeoSeries(row.geometry.boundary).is_empty, axis=1).squeeze()]
+    closed_string = l[l.geometry.boundary.is_empty]
     closed_string.to_file('resource/DATA_ANALYSIS_open the closed LineString_before revision_step2.shp')
     open_string = closed_string.copy()
     # note: Point(row.geometry.bounds[0:2]) is the starting point of the LineString

@@ -16,17 +16,17 @@ Notes:
     smooth out the peaks and valleys of the curve. 
 """
 
+import glob
 import json
 import os
-import pandas as pd
-import numpy as np
-import glob
-import seaborn as sns
-import matplotlib.pyplot as plt
-
 import sys
 
-sys.path.append('..\\')
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
+sys.path.append('../')
 from utility_for_data import (daily_timestamp_for_given_year, fill_nan_7_days_in_df, translate_pt_to_en_df,
                               plot_setting, create_folder, sin_state_region_mapping_in_series,
                               hourly_timestamp_for_given_year)
@@ -52,13 +52,13 @@ def get_daily_inflow_per_region():
     """
     try:
         inflow = pd.read_csv(
-            f"{os.path.dirname(os.path.realpath(__file__))}\\resource\\ONS_hydro_inflow_region_2000_2020_daily.csv")
+            f"{os.path.dirname(os.path.realpath(__file__))}/resource/ONS_hydro_inflow_region_2000_2020_daily.csv")
         inflow['time'] = pd.DatetimeIndex(inflow['time'])
     except FileNotFoundError:
         create_folder('resource')
         # read in raw data
         files = glob.glob(
-            f"{os.path.dirname(os.path.realpath(__file__))}\\raw\\raw_2000_2020_daily_*_Simples_Energia_Natural_Afluente_Subsistema_*.csv")
+            f"{os.path.dirname(os.path.realpath(__file__))}/raw/raw_2000_2020_daily_*_Simples_Energia_Natural_Afluente_Subsistema_*.csv")
 
         datasets = []
         for fn in files:
@@ -168,8 +168,7 @@ def plot_historical_daily_inflow_each_year():
         inflow_r['year'] = inflow_r['time'].dt.year
         inflow_r['dayofyear'] = inflow_r['time'].dt.dayofyear
 
-        # plotting
-        # plot each year's time series in its own facet
+        # plotting each year's time series in its own facet
         g = sns.relplot(
             data=inflow_r, x="dayofyear", y="value", col="year", hue="year",
             kind="line", linewidth=1, zorder=5, palette="GnBu", col_wrap=3, height=3, aspect=1, legend=False)
@@ -271,15 +270,14 @@ def plot_per_state_inflow(base_year=2020, phase='operation'):
     fig.savefig(fname=f'results/ONS_state_inflow_distributed_by_{phase}_reference_year_{base_year}.png')
 
 
-# if __name__ == '__main__':
-# for y in list(range(2012, 2021)):
-#     for p in ['operation', 'planning']:
-#         get_state_hourly_inflow(base_year=y, phase=p)
-#         plot_per_state_inflow(base_year=y, phase=p)
+if __name__ == '__main__':
+    for y in list(range(2012, 2021)):
+        for p in ['operation', 'planning']:
+            get_state_hourly_inflow(base_year=y, phase=p)
+            plot_per_state_inflow(base_year=y, phase=p)
 
-# # % analysis
-# region_inflow = get_daily_inflow_per_region()
-# # electric region by ONS
-plot_month_avg_inflow_per_region()
-plot_historical_daily_inflow_each_year()
-plot_mean_and_historical_inflow()
+        # # % analysis
+        # region_inflow = get_daily_inflow_per_region()
+        plot_month_avg_inflow_per_region()
+        plot_historical_daily_inflow_each_year()
+        plot_mean_and_historical_inflow()

@@ -9,12 +9,13 @@ __status__ = 'dev'  # options are: dev, test, prod
 __copyright__ = 'DLR'
 
 import os
+import sys
+
 import fiona
 import geopandas as gpd
 import matplotlib.pyplot as plt
 
-import sys
-sys.path.append('..\\')
+sys.path.append('../')
 from utility_for_data import translate_pt_to_en_df, create_folder, plot_setting
 
 
@@ -32,10 +33,10 @@ def get_node_by_state():
 
     """
     try:
-        state_node = gpd.read_file(f'{os.path.dirname(os.path.realpath(__file__))}\\results\\node_epsg4087.shp')
+        state_node = gpd.read_file(f'{os.path.dirname(os.path.realpath(__file__))}/results/node_epsg4087.shp')
     except (FileNotFoundError, fiona.errors.DriverError) as e:
         create_folder('results')
-        state_node = gpd.read_file(f'{os.path.dirname(os.path.realpath(__file__))}\\raw\\BR_UF_2020.shp'
+        state_node = gpd.read_file(f'{os.path.dirname(os.path.realpath(__file__))}/raw/BR_UF_2020.shp'
                                    ).to_crs('epsg:4087')
         state_node = translate_pt_to_en_df(state_node, 'column_state_shp')[['state', 'state_full', 'geometry']]
         # use the centroid of the polygon to represent the position of the node (attributes: "x", "y" in REFuelsESM)
@@ -45,7 +46,7 @@ def get_node_by_state():
         # rename the state with "name" since "name"
         state_node = state_node.rename(columns={'state': 'name'})
 
-        state_node.to_file(f'{os.path.dirname(os.path.realpath(__file__))}\\results\\node_epsg4087.shp')
+        state_node.to_file(f'{os.path.dirname(os.path.realpath(__file__))}/results/node_epsg4087.shp')
 
     return state_node
 
