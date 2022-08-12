@@ -16,7 +16,7 @@ Citation:
 ## Description
 We aim to provide a first publicly available, spatially explicit, harmonized and English version of Brazil’s energy data, we enable researchers to replicate the Brazilian energy system and/or to improve the integration into global energy models starting from a common basis.
 
-This dataset can be used in popular open energy system models such as PyPSA and other modeling frameworks. In the near future, we plan to release an application of this dataset, the PyPSA-Brazil model.PyPSA-Brazil is a novel open source Brazilian energy system based on publicly available datasets and an open modeling framework, PyPSA, designed to study the impact of incorporating renewable synthetic kerosene production into a highly decarbonized Brazilian energy system.
+This dataset can be used in popular open energy system models such as PyPSA and other modeling frameworks. In the near future, we plan to release an application of this dataset, the PyPSA-Brazil model. PyPSA-Brazil is a novel open source Brazilian energy system based on publicly available datasets and an open modeling framework, PyPSA, designed to study the impact of incorporating renewable synthetic kerosene production into a highly decarbonized Brazilian energy system.
 
 There is an overview of the categories in the dataset.
 
@@ -76,10 +76,19 @@ Each folder is a subcategory presented in the paper. To get the results presente
     - data analysis to provide insight of the raw data, intermediate processed data, and final results.
 
 ## Installation
-From the GitLab repository
 
+Have ``conda`` (alternative: minconda, mamba) installed on your operating system. If not, follow the [installation guide](https://docs.conda.io/projects/conda/en/latest/user-guide/install/>).
+
+Download ``Open Brazilian Energy Data`` from our Gitlab repository  
+
+```bash 
+    /path/without/spaces % git clone https://gitlab.dlr.de/deng_yi/open-brazilian-energy-data/-/tree/main
+```
+
+Install python dependency
 ```bash
-git clone XXX
+    /pypsa-brazil-refuels % conda env create -f pypsa_brazil_data_env.yaml
+    /pypsa-brazil-refuels % conda activate pypsa-br
 ```
 
 ## License
