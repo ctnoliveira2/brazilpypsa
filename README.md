@@ -76,10 +76,19 @@ Each folder is a subcategory presented in the paper. To get the results presente
     - data analysis to provide insight of the raw data, intermediate processed data, and final results.
 
 ## Installation
-From the GitLab repository
 
+Have ``conda`` (alternative: minconda, mamba) installed on your operating system. If not, follow the [installation guide](https://docs.conda.io/projects/conda/en/latest/user-guide/install/>).
+
+Download ``Open Brazilian Energy Data`` from our Gitlab repository  
+
+```bash 
+    /path/without/spaces % git clone https://gitlab.dlr.de/deng_yi/open-brazilian-energy-data/-/tree/main
+```
+
+Install python dependency
 ```bash
-git clone XXX
+    /pypsa-brazil-refuels % conda env create -f pypsa_brazil_data_env.yaml
+    /pypsa-brazil-refuels % conda activate pypsa-br
 ```
 
 ## License
