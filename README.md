@@ -67,7 +67,7 @@ Each folder is a subcategory presented in the paper. To get the results presente
     - **figures**: usually .png file, which aims to provide insight of the raw datasets, the intermediate results by data processing, or the output file under the folder of results.
     - **csv file without prefix**: the intermediate processed data.
 
-- ``results``: the output of the ``script.py``, which is also the model input. In the ``script.py``, the functions to get the output is usually called ``def prepare_XX(XX)``. Users can adapt it to their purposes.
+- ``results``: the output of the ``script.py``, which is also the model input. In the ``script.py``, the functions to get the output is usually called ``def get_XX(XX)``. Users can adapt it to their purposes.
 
 - ``script.py``: Python script for data processing includes:
 
@@ -82,13 +82,13 @@ Have ``conda`` (alternative: minconda, mamba) installed on your operating system
 Download ``Open Brazilian Energy Data`` from our Gitlab repository  
 
 ```bash 
-    /path/without/spaces % git clone https://gitlab.dlr.de/deng_yi/open-brazilian-energy-data/-/tree/main
+    /path/without/spaces % git clone https://gitlab.dlr.de/deng_yi/open_brazilian_energy_data.git
 ```
 
 Install python dependency
 ```bash
-    /pypsa-brazil-refuels % conda env create -f pypsa_brazil_data_env.yaml
-    /pypsa-brazil-refuels % conda activate pypsa-br
+    /open_brazilian_energy_data % conda env create -f pypsa_brazil_data_env.yaml
+    /open_brazilian_energy_data % conda activate pypsa-br
 ```
 
 ## License

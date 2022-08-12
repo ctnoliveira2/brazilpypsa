@@ -571,7 +571,7 @@ def plot_line_substation_for_analysis(l_s_pp, name_tag_in_filename=None):
 
 
 # % main function
-def prepare_model_input_ac_hvdc():
+def get_ac_hvdc_network():
     """Calculate the transfer capacity for the line that across the federal states (defined node in the PyPSA-Brazil)
 
     Note:
@@ -795,9 +795,9 @@ def processed_line_statistics():
         'resource/EPE_statistics_processed_line_sub_pp_operation_and construction.csv')
 
 
-# if '__name__' == '__main__':
-logger = logging.getLogger(__name__)
-logger.info("Prepare AC and HVDC transmission lines (aggregated to inter-state transmission) with NTC assumptions.")
-prepare_model_input_ac_hvdc()
-processed_line_statistics()
-plot_model_input_ac_hvdc(line_volume=True)
+if '__name__' == '__main__':
+    logger = logging.getLogger(__name__)
+    logger.info("Prepare AC and HVDC transmission lines (aggregated to inter-state transmission) with NTC assumptions.")
+    get_ac_hvdc_network()
+    processed_line_statistics()
+    plot_model_input_ac_hvdc(line_volume=True)
