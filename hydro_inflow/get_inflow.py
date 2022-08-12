@@ -270,14 +270,14 @@ def plot_per_state_inflow(base_year=2020, phase='operation'):
     fig.savefig(fname=f'results/ONS_state_inflow_distributed_by_{phase}_reference_year_{base_year}.png')
 
 
-# if __name__ == '__main__':
-for y in list(range(2012, 2021)):
-    for p in ['operation', 'planning']:
-        get_state_hourly_inflow(base_year=y, phase=p)
-        plot_per_state_inflow(base_year=y, phase=p)
+if __name__ == '__main__':
+    for y in list(range(2012, 2021)):
+        for p in ['operation', 'planning']:
+            get_state_hourly_inflow(base_year=y, phase=p)
+            plot_per_state_inflow(base_year=y, phase=p)
 
-    # # % analysis
-    # region_inflow = get_daily_inflow_per_region()
-    plot_month_avg_inflow_per_region()
-    plot_historical_daily_inflow_each_year()
-    plot_mean_and_historical_inflow()
+        # # % analysis
+        # region_inflow = get_daily_inflow_per_region()
+        plot_month_avg_inflow_per_region()
+        plot_historical_daily_inflow_each_year()
+        plot_mean_and_historical_inflow()
