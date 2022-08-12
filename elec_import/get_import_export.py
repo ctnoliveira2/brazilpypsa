@@ -91,7 +91,7 @@ def get_international_transmission_hourly(year=None):
     return data
 
 
-def prepare_data_paper_output():
+def get_data_paper_output():
     """international transmission from 2012-2020
     """
     data = get_international_transmission_hourly().loc['2012':'2020']
@@ -109,7 +109,7 @@ def analysis_international_transmission(tag='full'):
         df = get_international_transmission_hourly().loc['2003':]
         fig_name = '_2003_2020'
     else:
-        df = prepare_data_paper_output()
+        df = get_data_paper_output()
         fig_name = '_2012_2020_data_paper'
 
     df['name'] = df['start_node'] + '-' + df['end_node']
@@ -300,7 +300,7 @@ def analysis_international_transmission(tag='full'):
 
 
 if '__name__' == '__main__':
-    # prepare_data_paper_output()
+    get_data_paper_output()
     for t in ['full', 'paper']:
-        # get_international_transmission_hourly()
+        get_international_transmission_hourly()
         analysis_international_transmission(tag=t)
