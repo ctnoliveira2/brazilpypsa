@@ -43,7 +43,7 @@ def get_biomass_geographically_installable_potential(year):
         - notes:
             - in the paper the total theoretic potential is 143 TWh/y, however, the data is not provided by the author. In the "Copia de Dados GIS potencial biomassa3_potencial técnico y sustentable_v1.xlsx", the total 127 TWh/y, which is a out-of-date version.
             - in the data, no state "DF"
-            - unit [MWh/y], note in cell K2 of the "Potencial económico_dentro del círculo2_unit correct.xlsx", the unit [KWh/y], which is corrected by K1 (marked in red)
+            - unit [MWh/y], note in cell K2 of the "raw_Potencial económico_dentro del círculo2_unit correct.xlsx", the unit [KWh/y], which is corrected by K1 (marked in red)
 
     - Data processing: convert the estimated economic potential in the paper to the geographic installable capacity (output of this script)
 
@@ -55,7 +55,7 @@ def get_biomass_geographically_installable_potential(year):
     # economic potentials from Portugal-Pereira, Joana, Soria, Rafael, et al, 2015 paper, converted with capacity factor
     skiprows = list(range(4850, 5019))
     skiprows.append(0)
-    potential_gen = pd.read_excel('raw/Potencial económico_dentro del círculo2_unit correct.xlsx',
+    potential_gen = pd.read_excel('raw/raw_Potencial económico_dentro del círculo2_unit correct.xlsx',
                                   usecols=[4, 10], skiprows=skiprows, na_values='')  # MWh
     potential_gen = translate_pt_to_en_df(potential_gen, 'column_bio_potential')
     potential_gen = potential_gen.groupby('state').sum().squeeze()

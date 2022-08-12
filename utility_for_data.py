@@ -221,12 +221,12 @@ def read_yaml(file):
 
 
 def sin_state_region_mapping_in_series():
-    """
-    mapping each state to the belonging region in SIN in Portuguese wFith Abbreviation
+    """Mapping each state to the belonging region in SIN in Portuguese wFith Abbreviation
 
-    @return output: pd.Series
-        - index: str, abbreviation of states
-        - value: str, abbreviation of the belonging geo-electric regions used in SIN
+    Returns:
+        - output: pd.Series
+            - index: str, abbreviation of states
+            - value: str, abbreviation of the belonging geo-electric regions used in SIN
     """
     sin = sin_state_region_mapping()
     output = {}
@@ -477,7 +477,7 @@ def plot_clustered_stacked_bar(df_list, labels=None, title="Clustered stacked ba
     n_df = len(df_list)
     n_col = len(df_list[0].columns)
     n_ind = len(df_list[0].index)
-    print("AAA")
+
     fig, ax = plot_setting(figure_size=(15, 6))
     # for each data frame
     for df in df_list:
@@ -489,7 +489,7 @@ def plot_clustered_stacked_bar(df_list, labels=None, title="Clustered stacked ba
                      grid=False,
                      edgecolor='0.5',
                      **kwargs)  # make bar plots
-    print("BBB")
+
     # get the handles and labels to modify
     h, l = ax.get_legend_handles_labels()
     for i in range(0, n_df * n_col, n_col):  # len(h) = n_col * n_df
@@ -508,21 +508,6 @@ def plot_clustered_stacked_bar(df_list, labels=None, title="Clustered stacked ba
     n = []
     for i in range(n_df):
         n.append(ax.bar(0, 0, color="white", hatch=H * i))
-
-    # l1 = ax.legend(h[:n_col], l[:n_col], bbox_to_anchor=(0.0, -0.2 + legend_y_offset), loc='center left',
-    #                title='Technology',
-    #                ncol=int(np.ceil(n_col / 2)),
-    #                bbox_transform=ax.transAxes,
-    #                frameon=False)
-    # # align the legend title to the left
-    # l1._legend_box.align = 'left'
-    # ax.add_artist(l1)
-    # if labels is not None:
-    #     l2 = ax.legend(n, labels, bbox_to_anchor=(0.0, -0.35 + legend_y_offset), loc='center left',
-    #                    title='Scenario',
-    #                    ncol=int(np.ceil(len(labels) / 2)),
-    #                    bbox_transform=ax.transAxes,
-    #                    frameon=False)
 
     l1 = ax.legend(h[:n_col], l[:n_col], bbox_to_anchor=(1.01, 0.8), loc='center left',
                    title='Technology',
