@@ -95,7 +95,8 @@ def get_daily_inflow_per_region():
         # combine the dataset that has all daily historical data, drop duplicated records
         inflow = pd.concat(datasets, axis=1)
         # convert the MWmês to MWh for daily data
-        inflow = inflow * 30 * 24 / 30  # This might be wrong
+        # source: http://www.ons.org.br/sites/multimidia/Documentos%20Compartilhados/dados/DADOS2014_ONS/9_1.html
+        inflow = inflow * 30 * 24 / 30
         # convert the pivot dataframe to unpivot form
         inflow = inflow.melt(ignore_index=False).reset_index()
         inflow.to_csv('resource/ONS_hydro_inflow_region_2000_2020_daily.csv', index=False)
