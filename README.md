@@ -96,3 +96,7 @@ Install python dependency
 
 ## Contact
 Deng, Ying [ying.deng@dlr.de](mailto:ying.deng@dlr.de)
+
+## Acknowledgement
+We acknowledge the modelling Framework [PyPSA](https://pypsa.readthedocs.io/en/latest/index.html) and the model of European Transmission System - [PyPSA-Eur](https://pypsa-eur.readthedocs.io/en/latest/index.html).
+ We appreciate the support from the community [pypsa-forum](https://groups.google.com/g/pypsa).
