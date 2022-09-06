@@ -571,7 +571,7 @@ def plot_line_substation_for_analysis(l_s_pp, name_tag_in_filename=None):
 
 
 # % main function
-def get_ac_hvdc_network():
+def get_ac_hvdc_network(only_operation=False):
     """Calculate the transfer capacity for the line that across the federal states (defined node in the PyPSA-Brazil)
 
     Note:
@@ -624,6 +624,11 @@ def get_ac_hvdc_network():
                             'trans_cap': 'transfer_capacity'})
 
     # %% ac lines
+    if only_operation:
+        model_lines = model_lines.query("phase=='operation'")
+        file_tag = 'only_operation'
+    else:
+        file_tag = 'operation_and_planed'
     ac = model_lines.loc[model_lines['carrier'] == 'ac'].copy()
 
     # simplify network to 380 kV -> convert the voltage to 380 kV
@@ -666,7 +671,7 @@ def get_ac_hvdc_network():
 
     # %% export the results
     transmission = pd.concat([ac_links, hvdc_links]).reset_index(drop=True)
-    transmission.to_csv('results/EPEWebmap_equivalent_grid_aggregate_by_state.csv')
+    transmission.to_csv(f'results/EPEWebmap_equivalent_grid_aggregate_by_state_{file_tag}.csv')
 
 
 def plot_model_input_ac_hvdc(line_volume=False):
@@ -795,9 +800,9 @@ def processed_line_statistics():
         'resource/EPE_statistics_processed_line_sub_pp_operation_and construction.csv')
 
 
-if '__name__' == '__main__':
-    logger = logging.getLogger(__name__)
-    logger.info("Prepare AC and HVDC transmission lines (aggregated to inter-state transmission) with NTC assumptions.")
-    get_ac_hvdc_network()
-    processed_line_statistics()
-    plot_model_input_ac_hvdc(line_volume=True)
+# if '__name__' == '__main__':
+logger = logging.getLogger(__name__)
+logger.info("Prepare AC and HVDC transmission lines (aggregated to inter-state transmission) with NTC assumptions.")
+get_ac_hvdc_network()
+processed_line_statistics()
+plot_model_input_ac_hvdc(line_volume=True)
