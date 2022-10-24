@@ -448,19 +448,20 @@ def plot_map_per_plant_aneel():
 
 def summary_installed_cap_per_type_state_aneel(base_year):
     create_folder(f'resource/{base_year}')
-    for phase in ['operation', 'planning']:
-        df = pd.concat([sin_state_region_mapping_in_series(),
-                        get_installed_cap_per_type_state_aneel(base_year).query('phase==@phase').pivot(index='state',
-                                                                                                       columns='type',
-                                                                                                       values='value'
-                                                                                                       ) / 1e3],
-                       axis=1).reset_index().rename(columns={'index': 'state'}
-                                                    ).sort_values('region')
+    with pd.ExcelWriter(f'resource/{base_year}/aneel_installed_cap_per_state_operation_GW_{base_year}.xlsx',
+                        engine='openpyxl') as writer:
+        for phase in ['operation', 'planning']:
+            df = pd.concat([sin_state_region_mapping_in_series(),
+                            get_installed_cap_per_type_state_aneel(base_year).query('phase==@phase').pivot(index='state',
+                                                                                                           columns='type',
+                                                                                                           values='value'
+                                                                                                           ) / 1e3],
+                           axis=1).reset_index().rename(columns={'index': 'state'}
+                                                        ).sort_values('region')
 
-        df.loc['Column_Total'] = df.sum(numeric_only=True, axis=0)
-        df.loc[:, 'Row_Total'] = df.sum(numeric_only=True, axis=1)
-        with pd.ExcelWriter(f'resource/{base_year}/aneel_installed_cap_per_state_operation_GW_{base_year}.xlsx',
-                            engine='openpyxl') as writer:
+            df.loc['Column_Total'] = df.sum(numeric_only=True, axis=0)
+            df.loc[:, 'Row_Total'] = df.sum(numeric_only=True, axis=1)
+
             df.to_excel(excel_writer=writer,
                         index=False,
                         sheet_name=phase)  # GW
