@@ -32,7 +32,7 @@ from shapely.geometry import Point  # Shapely for converting latitude/longitude 
 
 sys.path.append('../')
 from utility_for_data import (read_config, translate_pt_to_en_df, plot_setting, create_folder,
-                                   sin_state_region_mapping_in_series, plot_clustered_stacked_bar)
+                              sin_state_region_mapping_in_series)
 from node.create_node import get_node_by_state
 
 
@@ -47,7 +47,7 @@ def get_longitude_latitude(city):
         tuple, the coordinates
 
     Notes:
-        The Error exists: requests.exceptions.SSLError: HTTPSConnectionPool(host='nominatim.openstreetmap.org', port=443)
+        Error exists: requests.exceptions.SSLError: HTTPSConnectionPool(host='nominatim.openstreetmap.org', port=443)
     https://github.com/geopy/geopy/issues/321
 
     """
@@ -143,7 +143,8 @@ def refine_plant_type(raw):
 
 # % data processing
 def read_aneel_raw():
-    """Read raw file from ANEEL, rename the column name, fulfill the missing coordinates for each plants. The types of thermal power plants are subdivided into gas-fired thermal, oil-fired thermal, coal-fired thermal,
+    """Read raw file from ANEEL, rename the column name, fulfill the missing coordinates for each plant.
+    The types of thermal power plants are subdivided into gas-fired thermal, oil-fired thermal, coal-fired thermal,
     and biomass-fired thermal.
 
     Important:
@@ -163,12 +164,13 @@ def read_aneel_raw():
             - for those plants (rows) with missing geolocation:
                 - use pkg geopy to get the longitude and latitude based on 'city' in raw dataset (no missing data)
                 - when more than one city provided, only the first city will be used
-        - the plant_id (CEG) is not in the the form of GGG.FF.UF.999999-D; some version has no UF
+        - the plant_id (CEG) is not in the form of GGG.FF.UF.999999-D; some version has no UF
             - GGG: Generation Type
             - FF: fuel source
             - UF: state
             - 999999-D: core of the id, sequential numeric with verifying digit (D)
-        - the column 'Type' will be further classified based on the attributes in "fuel_source", classified as gas-fired, oil-fired, coal-fired, and biomass-fired. Value of 'type' in ANEEL raw data:
+        - the column 'Type' will be further classified based on the attributes in "fuel_source", classified as gas-fired
+          , oil-fired, coal-fired, and biomass-fired. Value of 'type' in ANEEL raw data:
             - 'mini_hydro'
             - 'small_hydro'
             - 'hydro'
@@ -194,7 +196,7 @@ def read_aneel_raw():
         create_folder('resource')
         # read-in raw data and translate the columns name
         input_path = f'{os.path.dirname(os.path.realpath(__file__))}/raw/raw_2021_06_ANEEL_BD SIGA_09062021.xlsx'
-        data = pd.read_excel(input_path, skiprows=1, na_values='-', decimal=',')
+        data = pd.read_excel(input_path, sheet_name=0, skiprows=1, na_values='-', decimal=',')
 
         # translate the PT words
         data = translate_pt_to_en_df(data, 'column_aneel')
@@ -216,7 +218,7 @@ def read_aneel_raw():
         # creating a geometry column
         geometry = [Point(xy) if not any(np.isnan(xy)) else None for xy in zip(data['longitude'], data['latitude'])]
         # default Coordinate Reference System of ANEEL dataset is EPSG:4674 (SIRGAS 2000)
-        crs = {'init': 'epsg:4674'}
+        crs = 'epsg:4674'
         # Creating a Geographic data frame
         data_gdf = gpd.GeoDataFrame(data, crs=crs, geometry=geometry).to_crs('epsg:4087')
 
@@ -224,7 +226,7 @@ def read_aneel_raw():
         # Assumption: when more than one city information is provided, just the first city will be considered
         # get the rows of power plants whose geometry is outside Brazil or missing
         state = get_node_by_state()
-        within = gpd.sjoin(data_gdf, state, how='left', op='within')
+        within = gpd.sjoin(data_gdf, state, how='left', predicate='within')
         outside_or_missing = within[within['name'].isna()]  # has 847 records; here "name" is the "state" information
 
         # get the first city when more than one city exists in column 'city', drop the duplicates to save time
@@ -262,7 +264,7 @@ def read_aneel_raw():
         output_to_shp['start_time'] = output_to_shp['start_time'].dt.strftime('%Y-%m-%d')
         output_to_shp['end_time'] = output_to_shp['end_time'].dt.strftime('%Y-%m-%d')
         output_to_shp.to_file('resource/convert_excel_ANEEL_geolocation_added_state_updated_2021_06.shp', index=False)
-        # Ying's note: Tubarão oil power plants is on an island of of PE, where the coordinates is correct
+        # Ying's note: Tubarão oil power plants is on an island of PE, where the coordinates are correct
     return output
 
 
@@ -302,7 +304,7 @@ def get_installed_cap_per_plant_aneel(base_year, current):
     """
     # read in data
     dataset = read_aneel_raw()
-    # revise the dataset where the decommission (end_time) is the same as the commission (start:time)
+    # revise the dataset where to decommission (end_time) is the same as the commission (start:time)
     dataset.loc[dataset.start_time == dataset.end_time].end_time = 'NaT'
 
     if current:
@@ -317,6 +319,7 @@ def get_installed_cap_per_plant_aneel(base_year, current):
     #     dataset = dataset[(dataset['end_time'].dt.year > scenario_year) | (dataset['start_time'].isna())]
     # if the plant type will be further classified
     else:
+        # planed capacity with the phase not 'operation' -> 'construction' or 'construction not started
         dataset = dataset.loc[~dataset["phase"].isin(['operation'])]
 
     return dataset
@@ -374,16 +377,19 @@ def plot_pie_per_state_aneel():
         plt.close('all')
         fig, ax = plot_setting(figure_size=(4, 4))
         val = installed.iloc[installed.index.get_level_values('state') == state]
-        ax.pie(val,
-               startangle=90,
-               # autopct='%.0f%%',
-               shadow=False,
-               colors=[tech_color[tech] for tech in val.index.get_level_values('type')],
-               # labels=val.rename(nice_name).index
-               )
-        ax.legend(val.rename(nice_name).index,
-                  bbox_to_anchor=(1, 1), loc="upper left")
-        fig.savefig(f'resource/installed_capacity_pieplot_aneel_{state}_all_phase.png')
+        p, t = ax.pie(val,
+                      startangle=90,
+                      shadow=False,
+                      colors=[tech_color[tech] for tech in val.index.get_level_values('type')]
+                      )
+
+        label = val.rename(nice_name).reset_index().type
+        plt.legend(p, label, bbox_to_anchor=(1.01, 1), frameon=False)
+        plt.title(
+            f'{val.rename(nice_name).reset_index().state.unique()[0]}, '
+            f'{val.rename(nice_name).reset_index().capacity.sum().round(2)}MW')
+        fig.savefig(f'resource/installed_capacity_pieplot_aneel_{state}_all_phase.png',
+                    dpi=300, bbox_inches='tight')
 
 
 def plot_map_per_plant_aneel():
@@ -413,7 +419,7 @@ def plot_map_per_plant_aneel():
     handles = [plt.Line2D([0], [0], color='w',
                           marker='o', markersize=size / scale, markeredgewidth=0.2, linewidth=0) for size in
                [100, 500, 1000]]
-    labels = [str(size) + ' x' for size in [100, 500, 1000]]
+    labels = [str(size) for size in [100, 500, 1000]]
     l1 = ax.legend(handles, labels,
                    fontsize=4, title_fontsize=4.5,
                    loc="lower left",
@@ -452,10 +458,11 @@ def summary_installed_cap_per_type_state_aneel(base_year):
                         engine='openpyxl') as writer:
         for phase in ['operation', 'planning']:
             df = pd.concat([sin_state_region_mapping_in_series(),
-                            get_installed_cap_per_type_state_aneel(base_year).query('phase==@phase').pivot(index='state',
-                                                                                                           columns='type',
-                                                                                                           values='value'
-                                                                                                           ) / 1e3],
+                            get_installed_cap_per_type_state_aneel(base_year).query('phase==@phase').pivot(
+                                index='state',
+                                columns='type',
+                                values='value'
+                            ) / 1e3],
                            axis=1).reset_index().rename(columns={'index': 'state'}
                                                         ).sort_values('region')
 
@@ -481,26 +488,6 @@ def get_number_of_plant_per_state_type_aneel(base_year):
     by_plant = get_installed_cap_per_plant_aneel(base_year, current=True)
     plant_number = by_plant.value_counts(subset=['type', 'state'], sort=False)
     return plant_number
-
-
-def plot_state_installed_data_paper(base_year):
-    """inspiration: https://gist.github.com/ctokheim/6435202a1a880cfecd71"""
-    cap = get_installed_cap_per_type_state_aneel(base_year)
-
-    fig, ax = plot_setting(figure_size=(8, 4))
-    cfg = read_config()
-    tech_color = cfg["tech_color"]
-    nice_name = cfg["nice_name"]
-
-    df1 = cap.query("phase=='operation'").pivot_table(index='state', columns='type', values='value')
-    df2 = cap.query("phase=='planning'").pivot_table(index='state', columns='type', values='value')
-    plot_clustered_stacked_bar([df1, df2], 
-                               labels=[nice_name[a] for a in df1.columns], color=[tech_color[a] for a in df1.columns],
-                               title='')
-    cap.plot(kind='bar', ax=ax, x=['state', 'phase'], y='value', linewidth=0.8)
-    cap.pivot_table(index='state', columns=['phase', 'type'], values='value'
-                    ).plot(kind='bar', stacked=True, linewidth=0.8, edgecolor='0.5',
-                           hatch='//')
 
 
 if __name__ == '__main__':

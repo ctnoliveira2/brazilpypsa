@@ -33,12 +33,13 @@ Abbreviations:
     - l: line
     - s: substations
     - pp: power plants
+
+TODO: compare or compensate the info with the ONS data
+    - short comparison: EPE (operation) -> 1586 pieces; ONS (only operation) -> 2007
+    - ONS dataset has the information of "Line type (AC, DC, or line extension)"
 """
 import glob
 import logging
-# TODO: compare or compensate the info with the ONS data
-# short comparison: EPE (operation) -> 1586 pieces; ONS (only operation) -> 2007
-# ONS dataset has the information of "Line type (AC, DC, or line extension)"
 import os
 import sys
 
@@ -64,7 +65,7 @@ def read_shp_line_subs_from_epe(shp_kind_en):
     set the CRS, and drop unwanted columns
 
     Args:
-        - shp_kind_en: str, 'substation' OR 'line', the kind of shapefile in English, to get the data in geopandas.DataFrame
+        - shp_kind_en: str, 'substation' OR 'line', the kind of shapefile in English, to get the data in gpd.DataFrame
 
     Important:
         - source: 'EPE Webmap <https://gisepeprd2.epe.gov.br/WebMapEPE/>'
@@ -72,7 +73,7 @@ def read_shp_line_subs_from_epe(shp_kind_en):
         - the CRS in raw shapefile is 'EPSG: 4674 (SIRGAS 2000)<(https://epsg.io/4674)>, unit- degree, see https://arquivos.epe.gov.br/DEA/SMA/Metadados%20WebMapEPE/Sistema%20El%C3%A9trico%20Existente/Metadados%20-%20Linhas%20de%20Transmiss%C3%A3o%20-%20Base%20Existente.pdf
             - in the dataset this information might not be provided (value is "None") or EPSG: 4674
             - to use the calculation, e.g, "centroid", "sjoin", in geopandas, which calculate the distance, should use the projected CRS, unit in metre
-                - see Goepandas, https://geopandas.org/en/stable/docs/reference/api/geopandas.sjoin_nearest.html#geopandas.sjoin_nearest
+                - see Geopandas, https://geopandas.org/en/stable/docs/reference/api/geopandas.sjoin_nearest.html#geopandas.sjoin_nearest
             - for this reason, the map has been re-projected, .to_crs('epsg:4087')
 
     Return:
@@ -102,6 +103,7 @@ def read_shp_line_subs_from_epe(shp_kind_en):
         # drop the unwanted information, set errors='ignore' because substation shapefile don't have all those columns
         gdf = gdf.drop(['Shape_STLe', 'created_da', 'created_us', 'last_edite', 'last_edi_1'], axis=1, errors='ignore')
         # store the processed shapefile - translation, drop unwanted columns, add phase information
+        # known Warning (FutureWarning: pandas.Int64Index) of Geopandas: https://github.com/geopandas/geopandas/issues/2347
         gdf.to_file(f'resource/EPE_{shp_kind_en}_operation_and_construction_epsg4087.shp')
     return gdf
 
@@ -175,7 +177,7 @@ def add_foreign_substation():
                'start_time': 'None',
                'voltage': 230,
                'geometry': Point(4.5306490, -61.1380975),
-               # the actual location is Point(8.304186251846579, -62.6680881882042), but the this line from EPE layer is not complete. so that the end point of the line is used
+               # the actual location is Point(8.304186251846579, -62.6680881882042), but this line from EPE layer is not complete. so that the end point of the line is used
                'phase': 'operation',
                'state': 'VEN'  # iso_a3
                }
@@ -232,7 +234,7 @@ def add_foreign_substation():
     # % create geoDataFrame
     foreign_subs = gpd.GeoDataFrame(pd.DataFrame([ven_var, arg_var_1, arg_var_2, ury_var_1, ury_var_2]),
                                     geometry='geometry', crs='epsg:4326').to_crs(epsg=4087)
-    # interchange (x, y) in the coordinates from Google maps to (y, x) used in the map layer in EPE
+    # interchange (x, y) in the coordinates from Google Maps to (y, x) used in the map layer in EPE
     foreign_subs.geometry = foreign_subs.geometry.map(lambda point: shapely.ops.transform(lambda x, y: (y, x), point))
 
     return foreign_subs
@@ -243,7 +245,7 @@ def join_start_end_in_line_with_substations_and_power_plants(init_distance=1000)
     points of the LineString.
 
     Notes:
-        - the initial distance is assume to be 1000m (1km), which assumes the circle of <=1km of the start and end point
+        - the initial distance is assumed to be 1000m (1km), which assumes the circle of <=1km of the start and end point
            of the Line layer is recognised as the sub/pp
         - The distance of the start and end point with the sub/pp is indicated in column "distance"
         - 0.1° = 11.1 metre
@@ -251,7 +253,7 @@ def join_start_end_in_line_with_substations_and_power_plants(init_distance=1000)
             init_distance     sub_0    sub_1
             1000(1km)         101      129
             10000(10km)        38      34
-            50000(50km)        3       4 (hydro power plants)
+            50000(50km)        3       4 (hydropower plants)
 
            The number of not found matched sub/pp:
            init_distance     sub_0    sub_1
@@ -268,9 +270,10 @@ def join_start_end_in_line_with_substations_and_power_plants(init_distance=1000)
     """
     # %% read in the processed shapefile
     # the transmission lines
-    l = read_shp_line_subs_from_epe('line')
-    # only as .astype(int) doesn't work because of '230.0', see https://stackoverflow.com/questions/1841565/valueerror-invalid-literal-for-int-with-base-10
-    l['voltage'] = l['voltage'].astype(float).astype(int)
+    line = read_shp_line_subs_from_epe('line')
+    # only as .astype(int) doesn't work because of '230.0'
+    # see https://stackoverflow.com/questions/1841565/valueerror-invalid-literal-for-int-with-base-10
+    line['voltage'] = line['voltage'].astype(float).astype(int)
     # the substation
     s = read_shp_line_subs_from_epe('substation')
     # the power plants
@@ -296,16 +299,16 @@ def join_start_end_in_line_with_substations_and_power_plants(init_distance=1000)
 
     # %% revise the shapefile in the raw data
     # convert MultiLineString to LineString  in geometry -> to get the start and end point of the LineString wo problem
-    multi_linestring = l[~l.apply(lambda row: gpd.GeoSeries(row.geometry).geom_type,
-                                  axis=1).squeeze().str.match('LineString')]
+    multi_linestring = line[~line.apply(lambda row: gpd.GeoSeries(row.geometry).geom_type,
+                                        axis=1).squeeze().str.match('LineString')]
     multi_linestring.to_file('resource/DATA_ANALYSIS_unwanted MultiLineString_before revision_step1.shp')
     revise_multi_linestring = multi_linestring.copy()
     revise_multi_linestring.geometry = revise_multi_linestring.convex_hull.boundary
     revise_multi_linestring.to_file('resource/DATA_ANALYSIS_MultiLineString to LineString_after revision_step1.shp')
-    l.loc[multi_linestring.index] = revise_multi_linestring
+    line.loc[multi_linestring.index] = revise_multi_linestring
 
     # find out those LineString which is closed and open them but cut the string to half
-    closed_string = l[l.geometry.boundary.is_empty]
+    closed_string = line[line.geometry.boundary.is_empty]
     closed_string.to_file('resource/DATA_ANALYSIS_open the closed LineString_before revision_step2.shp')
     open_string = closed_string.copy()
     # note: Point(row.geometry.bounds[0:2]) is the starting point of the LineString
@@ -313,10 +316,10 @@ def join_start_end_in_line_with_substations_and_power_plants(init_distance=1000)
                                                                              Point(row.geometry.bounds[0:2]))[0],
                                                axis=1).apply(lambda row: cut_linestring(row, row.length / 2)[0])
     open_string.to_file('resource/DATA_ANALYSIS_open the closed LineString_after revision_step2.shp')
-    l.loc[open_string.index] = open_string
+    line.loc[open_string.index] = open_string
 
     # %% get the start and end point of the LineString in the shapefile of line
-    l_s_pp = l.copy()  # to store the results in l_s_pp -> joint line and substation
+    l_s_pp = line.copy()  # to store the results in l_s_pp -> joint line and substation
     l_s_pp['sub_0'] = gpd.GeoSeries(l_s_pp.apply(lambda row: row.geometry.boundary[0], axis=1)
                                     ).set_crs('epsg:4087')
     l_s_pp['sub_1'] = gpd.GeoSeries(l_s_pp.apply(lambda row: row.geometry.boundary[-1], axis=1)
@@ -523,7 +526,8 @@ def plot_line_substation_for_analysis(l_s_pp, name_tag_in_filename=None):
     # note: to put the legend outside the plot, set bbox_to_anchor, BUT after 'title'
     # note: set categorical=True, because voltage is numeric, so legend_kwds cannot be set.
     l_s_pp.plot(ax=ax, column='voltage', cmap='Paired', linewidth=0.5,
-                legend=True, categorical=True, legend_kwds={'title': 'Voltage', 'bbox_to_anchor': (1.1, 1)})
+                legend=True, categorical=True, legend_kwds={'title': 'Voltage', 'bbox_to_anchor': (0.8, 1),
+                                                            'frameon': False})
     # decoration
     ax.set_aspect('equal')
     ax.axis('off')
@@ -543,7 +547,7 @@ def plot_line_substation_for_analysis(l_s_pp, name_tag_in_filename=None):
     # plot the line at different phase
     # note: to put the legend outside of the plot, set bbox_to_anchor, BUT after 'title'
     l_s_pp.plot(ax=ax, column='phase', cmap='Paired', linewidth=0.5,
-                legend=True, legend_kwds={'title': 'Phase', 'bbox_to_anchor': (1.1, 1.01)})
+                legend=True, legend_kwds={'title': 'Phase', 'bbox_to_anchor': (0.8, 1), 'frameon': False})
     # decoration
     ax.set_aspect('equal')
     ax.axis('off')
@@ -561,7 +565,7 @@ def plot_line_substation_for_analysis(l_s_pp, name_tag_in_filename=None):
     # plot the line at different line type
     # note: to put the legend outside the plot, set bbox_to_anchor, BUT after 'title'
     l_s_pp.plot(ax=ax, column='ac_dc', cmap='Paired', linewidth=0.5,
-                legend=True, legend_kwds={'title': 'Links type', 'bbox_to_anchor': (1.1, 1.01)})
+                legend=True, legend_kwds={'title': 'Links type', 'bbox_to_anchor': (0.8, 1), 'frameon': False})
     # decoration
     ax.set_aspect('equal')
     ax.axis('off')
@@ -752,7 +756,7 @@ def plot_model_input_ac_hvdc(line_volume=False):
                                   color=text_color,
                                   linewidth=s * 1e3 / line_size_factor))
         # the whitespace here is to put legend title at left
-        labels.append(f"{s}x                    ")
+        labels.append(f"{s}                    ")
 
     l1 = ax.legend(handles, labels,
                    fontsize=4, title_fontsize=4.5,
@@ -800,9 +804,11 @@ def processed_line_statistics():
         'resource/EPE_statistics_processed_line_sub_pp_operation_and construction.csv')
 
 
-# if '__name__' == '__main__':
-logger = logging.getLogger(__name__)
-logger.info("Prepare AC and HVDC transmission lines (aggregated to inter-state transmission) with NTC assumptions.")
-get_ac_hvdc_network()
-processed_line_statistics()
-plot_model_input_ac_hvdc(line_volume=True)
+if '__name__' == '__main__':
+    logger = logging.getLogger(__name__)
+    logger.info("Prepare AC and HVDC transmission lines (aggregated to inter-state transmission) with NTC assumptions.")
+    get_ac_hvdc_network(only_operation=False)
+    get_ac_hvdc_network(only_operation=True)
+    processed_line_statistics()
+    plot_model_input_ac_hvdc(line_volume=False)
+    plot_model_input_ac_hvdc(line_volume=True)

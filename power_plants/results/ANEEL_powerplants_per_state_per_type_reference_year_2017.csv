@@ -206,14 +206,14 @@ PB,mini_hydro,operation,1.0,2017
 PE,mini_hydro,operation,10.25764,2017
 PI,mini_hydro,operation,0.0,2017
 PR,mini_hydro,operation,82.06345,2017
-RJ,mini_hydro,operation,10.49369,2017
+RJ,mini_hydro,operation,12.813690000000001,2017
 RN,mini_hydro,operation,0.05,2017
 RO,mini_hydro,operation,20.35462,2017
 RR,mini_hydro,operation,7.4,2017
-RS,mini_hydro,operation,64.43795,2017
+RS,mini_hydro,operation,61.43795,2017
 SC,mini_hydro,operation,230.31079,2017
 SE,mini_hydro,operation,0.55,2017
-SP,mini_hydro,operation,58.96383,2017
+SP,mini_hydro,operation,59.64383,2017
 TO,mini_hydro,operation,21.8454,2017
 AC,mini_hydro,planning,0.0,2017
 AL,mini_hydro,planning,0.0,2017
