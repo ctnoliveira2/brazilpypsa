@@ -27,11 +27,14 @@ import pandas as pd
 import seaborn as sns
 
 sys.path.append('../')
-from utility_for_data import (daily_timestamp_for_given_year, fill_nan_7_days_in_df, translate_pt_to_en_df,
-                              plot_setting, create_folder, sin_state_region_mapping_in_series,
-                              hourly_timestamp_for_given_year)
-
 from power_plants.get_installed_capacity import get_installed_cap_per_type_state_aneel
+from utility_for_data import create_folder
+from utility_for_data import daily_timestamp_for_given_year
+from utility_for_data import fill_nan_7_days_in_df
+from utility_for_data import hourly_timestamp_for_given_year
+from utility_for_data import plot_setting
+from utility_for_data import sin_state_region_mapping_in_series
+from utility_for_data import translate_pt_to_en_df
 
 sns.set_style('white')  # default the white background color of seaborn plot
 
@@ -248,22 +251,27 @@ def plot_month_avg_inflow_per_region():
     ax.legend(loc='upper center', ncol=4)
     ax.set_ylabel('MWh')
     ax.set_xlabel('')
-    # g.set_xticklabels(g.get_xticklabels(), rotation=30)
     plt.tight_layout()
     fig.savefig(fname=f'resource/avg_inflow_per_month_region_2000-2020',
                 dpi=500, bbox_inches='tight')
 
 
 def plot_per_state_inflow(base_year=2020, phase='operation'):
-    # TODO: this is to improve
+    plt.close('all')
+
     state_inflow = get_state_hourly_inflow(base_year=2020, phase=phase)
-    if phase != 'operation': phase = 'operation+planning'
+    if phase != 'operation':
+        phase = 'operation+planning'
     fig, ax = plot_setting(figure_size=(8, 4))
-    state_inflow.plot(ax=ax, linewidth=1)
-    ax.set_ylabel(f'MWh')
+    # GWh
+    (state_inflow/1e3).plot(ax=ax, linewidth=1.5,
+                            color=['#2a9d8f', '#264653', '#e9c46a', '#f4a261', '#283618', '#6d6875', '#f1faee',
+                                   '#a8dadc', '#457b9d', '#ff006e', '#cdb4db', '#ffc8dd', '#ffafcc', '#bde0fe',
+                                   '#a2d2ff', '#606c38', '#e76f51', '#fefae0', '#dda15e', '#bc6c25', '#003049',
+                                   '#d62828', '#80ffdb', '#fcbf49', '#eae2b7', '#3a86ff', '#8338ec'])
+    ax.set_ylabel(f'GWh')
     ax.set_xlabel('')
-    # ax.set_title(f'Distributed by {phase}')
-    ax.legend(ncol=2, bbox_to_anchor=(1.0, 1.0))
+    ax.legend(ncol=2, bbox_to_anchor=(1.01, 1), frameon=False)
     ax.get_legend().set_title('state')
     ax.set_ylim(ymin=0)
     plt.tight_layout()
@@ -274,11 +282,12 @@ def plot_per_state_inflow(base_year=2020, phase='operation'):
 if __name__ == '__main__':
     for y in list(range(2012, 2021)):
         for p in ['operation', 'planning']:
-            get_state_hourly_inflow(base_year=y, phase=p)
+            # get_state_hourly_inflow(base_year=y, phase=p)
             plot_per_state_inflow(base_year=y, phase=p)
 
-        # # % analysis
-        # region_inflow = get_daily_inflow_per_region()
-        plot_month_avg_inflow_per_region()
-        plot_historical_daily_inflow_each_year()
-        plot_mean_and_historical_inflow()
+            # # % analysis
+            region_inflow = get_daily_inflow_per_region()
+            plot_month_avg_inflow_per_region()
+            plot_historical_daily_inflow_each_year()
+            plot_mean_and_historical_inflow()
+

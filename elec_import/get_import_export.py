@@ -7,15 +7,8 @@ __date__ = '20.09.2021'
 __status__ = 'dev'  # options are: dev, test, prod
 __copyright__ = 'DLR'
 
-"""A module-level docstring
+"""Module-level docstring
 Time series of the international transmission btw UR-Brazil, Argentina-Brazil
-
-Source:
-- ONS: http://www.ons.org.br/Paginas/resultados-da-operacao/historico-da-operacao/intercambios_energia.aspx
-- access time: Jul. 2021
-- Tipo de Medida: Intercâmbio físico entre subsistemas (Physical Exchange between Subsystems)
-- hourly, four regions in SIN
-- unit, MWh
 """
 import glob
 import json
@@ -29,18 +22,30 @@ import seaborn as sns
 
 sys.path.append('../')
 from utility_for_data import (translate_pt_to_en_df, hourly_timestamp_for_given_year, fill_nan_7_days_in_df,
-                                   create_folder, plot_setting, set_plot_style)
+                              create_folder, plot_setting, set_plot_style)
 
 
 def get_international_transmission_hourly(year=None):
+    """
+    Args:
+        year: int, reference year
+    Notes:
+        - ONS: http://www.ons.org.br/Paginas/resultados-da-operacao/historico-da-operacao/intercambios_energia.aspx
+        - access time: Jul. 2021
+        - Tipo de Medida: Intercâmbio físico entre subsistemas (Physical Exchange between Subsystems)
+        - hourly, four regions in SIN
+        - unit, MWh
+    Returns:
+        - data: pd.DataFrame, hourly international electricity exchange between Brazilian state and neighborhood country
+    """
     try:
         data = pd.read_csv(f"resource/Cross-border_transmission_1999_2020_hourly_4_SIN_regions.csv",
                            index_col=0)
         data.index = pd.to_datetime(data.index, format="%Y-%m-%d %H:%M:%S")  # format='%d.%m.%Y %H:%M:%S'
     except FileNotFoundError:
         create_folder('resource')
-        files = glob.glob(
-            f'{os.path.dirname(os.path.realpath(__file__))}/raw/*_Simples_Intercâmbio_de_Energia_Barra_Hora_Full_Data_data.csv')
+        files = glob.glob(f'{os.path.dirname(os.path.realpath(__file__))}'
+                          f'/raw/*_Simples_Intercâmbio_de_Energia_Barra_Hora_Full_Data_data.csv')
         datasets = []
         for fn in files:
             temp = pd.read_csv(fn,
@@ -94,6 +99,7 @@ def get_international_transmission_hourly(year=None):
 def get_data_paper_output():
     """international transmission from 2012-2020
     """
+    create_folder('results')
     data = get_international_transmission_hourly().loc['2012':'2020']
     data.to_csv('results/Cross-border_transmission_RS-URU_RS-ARG_2012-2020_hourly.csv')
     return data
@@ -101,11 +107,9 @@ def get_data_paper_output():
 
 def analysis_international_transmission(tag='full'):
     # %% Time Series Analysis
-    # TODO: WIP
-
     # read in dataset for the year; hourly
     if tag == 'full':
-        # since the SIN-Uruguai don't have data for 1999-2001 and a lot of missing data in 2002
+        # since the SIN-Uruguay don't have data for 1999-2001 and a lot of missing data in 2002
         df = get_international_transmission_hourly().loc['2003':]
         fig_name = '_2003_2020'
     else:
@@ -118,16 +122,16 @@ def analysis_international_transmission(tag='full'):
     # plot the time series data; daily
     # hourly is too dense -> df.plot(ax=ax, style=['-', '-'], linewidth=0.5, alpha=0.5)
     fig, ax = plot_setting(figure_size=(8, 4))
-    daily = df.resample('w').sum()
-    daily.plot(ax=ax, style=['-', '-'], linewidth=0.5, color=['#008083', '#ff703d'])
-    ax.set_ylabel('MWh')
+    daily = df.resample('w').sum() / 1e3  # GWh
+    daily.plot(ax=ax, title='',
+               style=['-', '-'], linewidth=1.5, color=['#ba181b', '#6c757d']),
+    ax.set_ylabel('GWh')
     ax.set_xlabel('')
-    ax.legend(loc='upper left')
-    ax.get_legend().set_title('')
+    ax.legend(bbox_to_anchor=(1.01, 0.8), title='', frameon=False)
     fig.autofmt_xdate(ha='center')
     plt.tight_layout()
     fig.savefig(fname=f'resource/weekly_transmission{fig_name}.png',
-                dpi=500, bbox_inches='tight')
+                dpi=300, bbox_inches='tight')
 
     # dig into the data
     # by_time
@@ -142,7 +146,7 @@ def analysis_international_transmission(tag='full'):
     fig.autofmt_xdate(ha='center')
     plt.tight_layout()
     fig.savefig(fname=f'resource/transmission_by_hour_of_day{fig_name}.png',
-                dpi=500, bbox_inches='tight')
+                dpi=300, bbox_inches='tight')
 
     # plot the weekly seasonality using box plot
     fig, ax = plot_setting(figure_size=(8, 4), n_cols=1, n_rows=2)
@@ -159,7 +163,7 @@ def analysis_international_transmission(tag='full'):
     fig.autofmt_xdate(ha='center')
     plt.tight_layout()
     fig.savefig(fname=f'resource/transmission_weekly_seasonality_box_plot{fig_name}.png',
-                dpi=500, bbox_inches='tight')
+                dpi=300, bbox_inches='tight')
 
     # plot the monthly seasonality
     fig, ax = plot_setting(figure_size=(8, 4), n_cols=1, n_rows=2)
@@ -177,7 +181,7 @@ def analysis_international_transmission(tag='full'):
     fig.autofmt_xdate(ha='center')
     plt.tight_layout()
     fig.savefig(fname=f'resource/transmission_monthly_seasonality_box_plot{fig_name}.png',
-                dpi=500, bbox_inches='tight')
+                dpi=300, bbox_inches='tight')
 
     # plot the seasonal for many years
     # prepare data
@@ -202,7 +206,7 @@ def analysis_international_transmission(tag='full'):
     g.set_ylabels('MWh')
 
     plt.savefig(fname=f'resource/transmission_line_plot{fig_name}.png',
-                dpi=500, bbox_inches='tight')
+                dpi=300, bbox_inches='tight')
 
     # boxplot of Month-wise (Seasonal) and Year-wise (trend) Distribution
     g = sns.FacetGrid(df, row='name', height=4, aspect=2, sharey=True, gridspec_kws={"hspace": 0.3})
@@ -219,88 +223,11 @@ def analysis_international_transmission(tag='full'):
     g.fig.autofmt_xdate(ha='center')
 
     plt.savefig(fname=f'resource/transmission_box_plot{fig_name}.png',
-                dpi=500, bbox_inches='tight')
-
-    # # daily and weekly sampling
-    # # Plot daily and weekly resampled time series together
-    # fig, ax = plot_setting(figure_size=(4, 2))
-    # sns.lineplot(ax=ax, data=df.loc[:, 'RS_ARG'],
-    #              marker='.', markersize=4, linestyle='-', linewidth=0.5, label='Daily')
-    # df_weekly_mean = df.resample('W').mean()
-    # sns.lineplot(ax=ax, data=df_weekly_mean.loc[:, 'RS_ARG'],
-    #              marker='o', markersize=4, linestyle='-', linewidth=0.5, label='Weekly Mean Resample')
-    # ax.set_ylabel('Transmission capacity [MW]')
-    # ax.legend()
-    # fig.autofmt_xdate()
-    #
-    # # yearly trend
-    # df_weekly = df.rolling(7, center=True).mean()
-    # df_annual = df.rolling(window=366, center=True, min_periods=360).mean()
-    #
-    # # Plot daily, 7-day rolling mean, and 365-day rolling mean time series
-    # fig, ax = plot_setting(figure_size=(4, 2))
-    # ax.plot(df['RS_ARG'], marker='.', markersize=2, color='0.6',
-    #         linestyle='None', label='Daily')
-    # ax.plot(df_weekly['RS_ARG'], linewidth=0.5, label='7-d Rolling Mean')
-    # ax.plot(df_annual['RS_ARG'], color='0.2', linewidth=0.5,
-    #         label='Trend (365-d Rolling Mean)')
-    # # Set x-ticks to yearly interval and add legend and labels
-    # ax.xaxis.set_major_locator(mdates.YearLocator())
-    # ax.legend()
-    # ax.set_xlabel('Year')
-    # ax.set_ylabel('Transmission capacity [MW]')
-    #
-    # # decompose a time series
-    # """
-    # Additive time series:
-    # Value = Base Level + Trend + Seasonality + Error
-    #
-    # Multiplicative Time Series:
-    # Value = Base Level x Trend x Seasonality x Error
-    # """
-    # from statsmodels.tsa.seasonal import seasonal_decompose
-    # from dateutil.parser import parse
-    #
-    # # Multiplicative Decomposition
-    # # result_mul = seasonal_decompose(df['RS_ARG'], model='multiplicative', extrapolate_trend='freq')
-    #
-    # # Additive Decomposition
-    # result_add = seasonal_decompose(df['RS_ARG'], model='additive', extrapolate_trend='freq')
-    #
-    # # Plot
-    # plt.rcParams.update({'figure.figsize': (10, 10)})
-    # # result_mul.plot().suptitle('Multiplicative Decompose', fontsize=22)
-    # result_add.plot().suptitle('Additive Decompose', fontsize=22)
-    # plt.show()
-    #
-    # # %% test for stationary
-    # """
-    # The most commonly used is the ADF test, where the null hypothesis is the time series possesses a unit root and is non-stationary. So, id the P-Value in ADH test is less than the significance level (0.05),
-    # """
-    # from statsmodels.tsa.stattools import adfuller, kpss
-    # # ADF Test
-    # result = adfuller(df['RS_ARG'].values, autolag='AIC')
-    # print(f'ADF Statistic: {result[0]}')
-    # print(f'p-value: {result[1]}')
-    # for key, value in result[4].items():
-    #     print('Critial Values:')
-    #     print(f'   {key}, {value}')
-    #
-    # # KPSS Test
-    # result = kpss(df['RS_ARG'].values, regression='c')
-    # print('\nKPSS Statistic: %f' % result[0])
-    # print('p-value: %f' % result[1])
-    # for key, value in result[3].items():
-    #     print('Critial Values:')
-    #     print(f'   {key}, {value}')
-    #
-    # # %% test for seasonality of a time series
-    # from pandas.plotting import autocorrelation_plot
-    # autocorrelation_plot(df['RS_ARG'].tolist())
+                dpi=300, bbox_inches='tight')
 
 
-if '__name__' == '__main__':
-    get_data_paper_output()
-    for t in ['full', 'paper']:
-        get_international_transmission_hourly()
-        analysis_international_transmission(tag=t)
+# if '__name__' == '__main__':
+get_data_paper_output()
+for t in ['full', 'paper']:
+    get_international_transmission_hourly()
+    analysis_international_transmission(tag=t)
