@@ -1,24 +1,13 @@
 # -*- coding:utf-8 -*-
 
 __version__ = '0.1.0'
-__maintainer__ = 'Ying Deng 14.04.2022'
+__maintainer__ = 'Ying Deng 12.12.2022'
 __authors__ = 'Ying Deng'
 __credits__ = ''
 __email__ = 'Ying.Deng@dlr.de'
 __date__ = '02.05.2021'
 __status__ = 'dev'  # options are: dev, test, prod
 __copyright__ = 'DLR'
-
-import glob
-import os
-
-from power_plants.get_installed_capacity import read_aneel_raw
-from utility_for_data import delete_accents_pt_words_in_series
-from utility_for_data import hourly_timestamp_for_given_year
-from utility_for_data import plot_setting
-from utility_for_data import read_config
-
-# TODO: finalize the doc
 
 """ A module-level docstring
 This is to analyze the installed capacity of the dataset from different Brazilian institutions aiming to know the 
@@ -32,10 +21,9 @@ import pandas as pd
 
 from grid.prepare_grid import read_shp_power_plants_from_epe
 from node.create_node import get_node_by_state
-from power_plants.get_installed_capacity import get_installed_cap_per_plant_aneel
-from power_plants.get_installed_capacity import get_installed_cap_per_type_state_aneel
+from power_plants.get_installed_capacity import read_aneel_raw
 from utility_for_data import create_folder
-from utility_for_data import sin_state_region_mapping
+from utility_for_data import delete_accents_pt_words_in_series
 from utility_for_data import translate_pt_to_en_df
 
 
@@ -434,6 +422,6 @@ def main_generate_report():
         plant_id_unmatched_aneel_epe.to_excel(writer, sheet_name='id_unmatched_aneel_ons')
 
 
-# if '__name__' == '__main__':
-main_generate_report()
+if '__name__' == '__main__':
+    main_generate_report()
 
