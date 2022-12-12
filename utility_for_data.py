@@ -124,6 +124,18 @@ def title_series_pt_words(series):
         assert "Input not pd.Series"
 
 
+def delete_accents_pt_words_in_series(series):
+    """Delete the accents in values for pd.Series
+    see more unicode form: https://docs.python.org/3/library/unicodedata.html#module-unicodedata
+    Args:
+     - series: pd.Series
+
+    Returns:
+     - pd.Series
+    """
+    return series.str.normalize('NFKD').str.encode('ascii', errors='ignore').str.decode('utf-8').str.strip()
+
+
 def cut_linestring(line, distance):
     """Cut lines at a specified distance.
     source: https://shapely.readthedocs.io/en/stable/manual.html

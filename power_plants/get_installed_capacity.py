@@ -153,7 +153,7 @@ def read_aneel_raw():
         - local file: raw/raw_2021_06_ANEEL_BD SIGA_09062021.xlsx
         - details of the raw data, see raw/README.docx file
     select the data:
-        - installed capacity of power plants is the granted power (in PT: Potência Outorgada), unit is converted to MW
+        - installed capacity is the granted power (in PT: Potência Outorgada) in kW, unit is converted to MW
     translation from PT to EN:
         - see REFuelsESM/tools/trans_PT_to_EN.yaml
 
@@ -256,7 +256,7 @@ def read_aneel_raw():
         output = refine_plant_type(output)
 
         # select the output columns
-        output = output[['plant_name', 'plant_id', 'state', 'type', 'phase', 'fuel_type', 'fuel_source', 'fuel_primary',
+        output = output[['plant_name', 'plant_id', 'state', 'type', 'phase', 'fuel_type', 'fuel_source', 'primary',
                          'capacity', 'start_time', 'end_time', 'basin', 'regime', 'city', 'geometry']]
         output.to_csv('resource/convert_ANEEL_geolocation_added_state_updated_2021_06.csv', index=False)
         output.to_excel('resource/convert_excel_ANEEL_geolocation_added_state_updated_2021_06.xlsx', index=False)
@@ -305,7 +305,7 @@ def get_installed_cap_per_plant_aneel(base_year, current):
     # read in data
     dataset = read_aneel_raw()
     # revise the dataset where to decommission (end_time) is the same as the commission (start:time)
-    dataset.loc[dataset.start_time == dataset.end_time].end_time = 'NaT'
+    dataset.loc[dataset.start_time == dataset.end_time, 'end_time'] = 'NaT'
 
     if current:
         # select the existing power plants are those with "phase" of "operation" if "current" is True

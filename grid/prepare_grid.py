@@ -109,6 +109,12 @@ def read_shp_line_subs_from_epe(shp_kind_en):
 
 
 def read_shp_power_plants_from_epe():
+    """Read in the power plants of installed and planned from EPE Webmap dataset; installed capacity is converted
+    from kW to MW.
+
+    Returns
+        - gdf: gpd.GeoDataFrame, the cleaned dataset of power plants information from EPE Webmap
+    """
     try:
         gdf = gpd.read_file(
             f'{os.path.dirname(os.path.realpath(__file__))}/resource/EPE_power_plants_operation_and_construction_epsg4087.shp')
@@ -131,17 +137,20 @@ def read_shp_power_plants_from_epe():
         var = []
         for phase_name_pt, phase_name_en in phase.items():
             for shp_name_en, shp_name_pt in shp_name.items():
-                gdf = gpd.read_file(f'raw/{shp_name_pt}___{phase_name_pt}.shp'
+                gdf = gpd.read_file(f'{os.path.dirname(os.path.realpath(__file__))}/raw/{shp_name_pt}___{phase_name_pt}.shp'
                                     ).to_crs('epsg:4087')
                 gdf = translate_pt_to_en_df(gdf, 'column_epe_shp_plant')
                 # manual add the information of phase since this is not included in the raw shapefile
                 gdf['phase'] = phase_name_en
                 gdf['type'] = shp_name_en
                 gdf['start_time'] = gdf['start_time'].replace(['-', 0.0], np.NaN)
+                # drop the unwanted cols, set errors='ignore' because substation shapefile don't have all those columns
+                gdf = gdf.drop(['Shape_STLe', 'created_da', 'created_us', 'last_edite', 'last_edi_1'],
+                               axis=1, errors='ignore')
                 var.append(gdf)
         gdf = pd.concat(var, axis=0).reset_index(drop=True)
-        # drop the unwanted information, set errors='ignore' because substation shapefile don't have all those columns
-        gdf = gdf.drop(['Shape_STLe', 'created_da', 'created_us', 'last_edite', 'last_edi_1'], axis=1, errors='ignore')
+        # convert the capacity from kW to MW
+        gdf['capacity'] = gdf['capacity']/1e3
         # store the processed shapefile - translation, drop unwanted columns, add phase information
         gdf.to_file(
             f'{os.path.dirname(os.path.realpath(__file__))}/resource/EPE_power_plants_operation_and_construction_epsg4087.shp')

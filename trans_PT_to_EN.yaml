@@ -23,7 +23,7 @@ column_aneel:  # for installed capacity; see README of ANEEL file: data/power_pl
   Origem: fuel_type
   Tipo: fuel_source
   Tipo de Atuação: operation_type
-  Combustível Final: fuel_primary
+  Combustível Final: primary
   Entrada em Operação: auction_start_time
   Potência Outorgada (kW): capacity  # granted capacity, Note: unit is kW
   Potência Fiscalizada (kW): capacity_regulated
@@ -49,12 +49,29 @@ column_ons:  # see README of temp file: "\REFuelsESM\data\validation\2021_annual
   Zero: zero  # meaning is unknown, but values only 0
   Usina: plant_name
 
+  # meta data: https://dados.ons.org.br/dataset/capacidade-geracao
+  nom_subsistema: region
+  id_estado: state
+  nom_estado: state_name
+  nom_modalidadeoperacao: grid_mode
+  nom_agenteproprietario: agent
+  nom_usina: plant_name
+  ceg: plant_id  # Unique Code of the (ANEEL)
+  nom_unidadegeradora: ons_name # Name of the Generating Unit defined in ONS
+  cod_equipamento: ons_id # Equipment Code - Unit Generating Unit
+  num_unidadegeradora: operation # Operational Code of the Unit Generating Unit
+  nom_combustivel: primary # Fuel for the Generator Unit; primary fuel
+  dat_entradateste: auction_start_time # Date of Release for Commissioning
+  dat_entradaoperacao: start_time # Date of Release for Commercial Operation
+  dat_desativacao: end_time # Generating Unit Deactivation Date; NULL (or empty) content represents that the generating unit is active.
+  val_potenciaefetiva: capacity # Nominal Power of the Generator Unit, according to ANEEL's Normative Document, in MW
+
 column_ons_gen:
   # part of the columns is translated: see "\REFuelsESM\data\validation\2021_ONS_hydro\README.docx"
   dsc_estado: state
   id_subsistema: region
   Modalidade de Operação: plant_operation
-  nom_tipocombustivel2: fuel_primary
+  nom_tipocombustivel2: primary
   nom_tipousinasite: type
   nom_usina2: plant_name
   Período Verifica GE Simp 4: checked
@@ -104,13 +121,13 @@ column_epe_shp_plant:
   Potencia: capacity # variant for potencia
   ini_oper: start_time
   ceg: plant_id  # Unique generation enterprise code
-  combust: fuel_primary # fuel used
-  COMBUST: fuel_primary # variant for combust
+  combust: primary # fuel used
+  COMBUST: primary # variant for combust
   UF: state
   reg_geog: region
   propriet: agent
   # power plants- plan layer (Planejado), besides the name in above:
-  Combustível: fuel_primary # variant for combust
+  Combustível: primary # variant for combust
   CEG: plant_id  # Unique generation enterprise code
   ano_prev: start_time
   Potência (KW): capacity
@@ -147,7 +164,7 @@ column_state_shp:
   # Source: https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html?=&t=sobre
   # details see the README in node/
   # Note the region (column: NM_REGIAO) is the region base on location, not the electric region
-  NM_UF: state_full
+  NM_UF: state_name
   SIGLA_UF: state
   NM_REGION: region
   CD_UF: state_code
@@ -160,7 +177,7 @@ column_aneel_auction:
   LEILÃO: time  # Note indeed this is the auction id, since we can derive the time from this, it's renamed as 'time'
   Pot. (MW): capacity # [MW]
   Preço (R$/MW): price  # [R$/MW]
-  Fonte: fuel_primary
+  Fonte: primary
   Invest. Previsto  (R$): investment # [R$]
   Localização: location
   Mod.: regime
@@ -637,12 +654,19 @@ type:  # PT: Fonte, Tipo de geração; EN: type, Type of generation power plants
   UFV: solar_pv  # Photovoltaic Solar Power Plant
   UTE: thermal  # Thermal Power Plant
   UTN: nuclear  # Thermonuclear Power Plant
-  # used in ONS
+  # used in ONS capaicty
   Eólica: on_wind
+  EOLIELÉTRICA: on_wind
   Hidrelétrica: hydro
+  HIDROELÉTRICA: hydro
   Nuclear: nuclear
+  NUCLEAR: nuclear
   Solar: solar_pv
   Térmica: thermal
+  TÉRMICA: thermal
+  BOMBEAMENTO: hydro_pump
+  FOTOVOLTAICA: solar_pv
+
 
   # used in ANEEL auction
   UEE: on_wind
@@ -690,14 +714,14 @@ fuel_source:
   Resíduos sólidos urbanos: Urban solid waste
   Urânio: Uranium
 
-fuel_primary:
+primary:  # fuel primary -> due to the limit of store the column name of 10 characters, use primary for fuel primary
   # both used in ANEEL and ONS
   Óleo Diesel: Diesel oil
   Gás Natural: Natural gas
 
   # used in ANEEL (partly used in EPE)
   Óleo combustível: Fuel oil
-  Óleos vegetais: Vegetal oil
+  Óleos vegetais: Vegetable oil
   Bagaço de Cana de Açúcar: Sugarcane bagasse
   Biogás - Floresta: Forest biogas
   Biogás - RA: Biogas - animal waste
@@ -713,7 +737,7 @@ fuel_primary:
   Casca de Arroz: Rice husk
   Cinética da água: Kinetic water
   Cinética do vento: Kinetic wind
-  Etanol: Etanol
+  Etanol: Ethanol
   Gás de Alto-Forno - Biomassa: Blast furnace gas – biomass
   Gás de Alto Forno - Biomassa: Blast furnace gas – biomass
   Gás de Alto-Forno - CM: Blast furnace gas – mineral coal
@@ -735,22 +759,41 @@ fuel_primary:
   # used in ONS
   Térmica: Thermal
   Hidráulica: Hydraulic
+  HIDRÁULICA: Hydraulic
   Gás: Gas
+  GÁS: Gas
   Petróleo: Petroleum
   Óleo Combustível: Fuel oil
+  ÓLEO COMBUSTÍVEL: Fuel oil
+  MULTI-FUEL GAS/DIESEL: Fuel oil # MULTI-FUEL GAS/DIESEL
+  MULTI-COMBUSTÍVEL GÁS/DIESEL: Fuel oil # MULTI-FUEL GAS/DIESEL
+  ÓLEO DIESEL: Diesel oil
+  MULTI-COMBUSTÍVEL DIESEL/ÓLEO: Fuel oil # MULTI-FUEL DIESEL/Oil
   Biomassa: Biomass
+  BIOMASSA: Biomass
   Eólica: Wind
+  EÓLICA: Wind
   Fotovoltaica: Photovoltaic
   Carvão: Coal
+  CARVÃO: Coal
   Resíduos Industriais: Industrial waste
+  RESÍDUO CICLO COMBINADO: Industrial waste # COMBINED CYCLE RESIDUE
+  RESÍDUOS INDUSTRIAIS: Industrial waste
   Nuclear: Nuclear
-
+  NUCLEAR: Nuclear
+  FOTOVOLTAICA: Solar
 
   # used in EPE
   Bagaço de Cana de Açucar: Sugarcane bagasse  # variants for Bagaço de Cana de Açúcar
   Biogás: Biogas
   Gás de Alto Forno: Blast furnace gas
   Resíduos Florestais: Forest residue  # variants for Resíduos florestais
+  Biomassa Florestal: Forest biomass
+  gás natural: Natural gas
+  Calor de Processo: Process heat
+  gás de refinaria: Refinery gas
+  nuclear: Nuclear
+  diesel: Diesel oil
 
   # used in ANEEL Auction
   Água: Water
@@ -783,7 +826,7 @@ fuel_primary:
   Cavaco / Resíduo de Madeira: Wood waste
   Cavaco de Madeira: Wood waste
   CAVACO RESÍDUO DE MADEIRA: Wood waste
-  UTE: UTE #
+  UTE: UTE
   Carvão Mineral Nacional: Mineral coal # variants for Carvão Mineral
   Carvão Mineral Importado: Mineral coal
   Sol: Sun
@@ -791,8 +834,8 @@ fuel_primary:
   SOLAR: Sun
   Vento: Wind
   VENTO: Wind
-  Rio: river
-  RIO: river
+  Rio: River
+  RIO: River
 
 
 # TODO: Note the classification of region might be different in electric regions and locations
@@ -1038,3 +1081,12 @@ column_bio_potential:
 column_pop:
   'Unnamed: 2': state
   state: state
+
+grid_mode:
+# source: http://www.ons.org.br/paginas/conhecimento/glossario
+  'TIPO I': type I # Plants connected to the Basic Grid or not, which have an impact on the security of the Operation Network, considering the aspects of voltage control, equipment load control and systemic transmission limits.
+  # type II: Plants connected to the Basic Grid, not classified as Type I, and the plants connected outside the Basic Grid that do not cause impacts on the security of the Operation Network, but affect the processes of planning, operation programming and system operation, and therefore, there is a need for their individualized representation in these processes.
+  # type III: Power Plants individually not classified as Type I or Type II.
+  'TIPO II-A': type A # Thermal Power Plants (UTEs) classified as Type II and that have a declared Variable Unit Cost (CVU).
+  'TIPO II-B': type B # Power Plants classified as Type II, except those classified as Type II-A.
+  'TIPO II-C': type C # no info available
