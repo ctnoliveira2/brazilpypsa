@@ -1,11 +1,20 @@
+#__version__ = '0.1.0'
+#__maintainer__ = 'Ying Deng 12.12.2022'
+#__authors__ = 'Ying Deng'
+#__credits__ = 'Ying Deng'
+#__email__ = 'Ying.Deng@dlr.de'
+#__date__ = '12.07.2022'
+#__status__ = 'dev'  # options are: dev, test, prod
+#__copyright__ = 'DLR'
+
 tech_color:
   "gas": "#23c9ff"
   "coal": "#804F2E"
   "oil": "#262626"
   "nuclear": "#f26df9"
 
-  "ac": "#14213d" # "#353535"
-  "hvdc": "#fca311"  # "#fe4f19" # "#e6beae"
+  "ac": "#14213d"
+  "hvdc": "#fca311"
   "import_export": "#f09d51"
   load: "#bf4342"
   "electricity": "#bf4342"

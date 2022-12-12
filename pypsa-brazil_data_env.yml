@@ -1,3 +1,12 @@
+#__version__ = '0.1.0'
+#__maintainer__ = 'Ying Deng 12.12.2022'
+#__authors__ = 'Ying Deng'
+#__credits__ = 'Ying Deng'
+#__email__ = 'Ying.Deng@dlr.de'
+#__date__ = '12.07.2022'
+#__status__ = 'dev'  # options are: dev, test, prod
+#__copyright__ = 'DLR'
+
 name: pypsa-br
 channels:
   - gurobi

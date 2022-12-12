@@ -1,9 +1,9 @@
 #__version__ = '0.1.0'
-#__maintainer__ = 'Ying Deng 08.07.2021'
+#__maintainer__ = 'Ying Deng 12.12.2022'
 #__authors__ = 'Ying Deng'
-#__credits__ = ''
+#__credits__ = 'Ying Deng'
 #__email__ = 'Ying.Deng@dlr.de'
-#__date__ = '08.07.2021'
+#__date__ = '12.07.2022'
 #__status__ = 'dev'  # options are: dev, test, prod
 #__copyright__ = 'DLR'
 
@@ -14,7 +14,7 @@
 #      - key: the column name (PT) in the raw data (pandas.DataFrame)
 #      - value: the column name (EN)
 column_aneel:  # for installed capacity; see README of ANEEL file: data/power_plants/raw
-  # all columns is translated
+  # all columns are translated
   Empreendimento: plant_name
   CEG: plant_id
   UF: state
@@ -152,12 +152,12 @@ column_epe_shp_line_subs:  # shapefile of line and substation
 column_epe_shp_sub:  # shapefile of substation
   # source: https://arquivos.epe.gov.br/DEA/SMA/Metadados%20WebMapEPE/Sistema%20El%C3%A9trico%20Existente/Metadados%20-%20Subesta%C3%A7%C3%B5es%20-%20Base%20Existente.pdf
   Nome: sub_name
-  # line- base layer (Subestacoes__Base_Existente.shp), besides the name in above two
+  # line - base layer (Subestacoes__Base_Existente.shp), besides the name in above two
   Concession: agent # Name of dealer
   Tensao: voltage # unit of kV
   Extensao: length # unit of km, length of the transmission line
   Ano_Opera: start_time # Year of entry into operation of the transmission line
-  # line- plan layer (Subestacoes___Expansão_Planejada.shp)
+  # line - plan layer (Subestacoes___Expansão_Planejada.shp)
   Ano_Planej: start_time # Year of transmission line start-up
 
 column_state_shp:

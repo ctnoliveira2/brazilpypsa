@@ -215,8 +215,8 @@ def compare_nr_data_entities_unique_plant_id():
 
     # prepare the summary
     summary = pd.concat([ons_nr, epe_nr, aneel_nr], axis=1)
-    summary.index = ['Number of data entities', 'Number of attributes', 'Number of unique plant id'
-        , 'Number of unique plant name']
+    summary.index = ['Number of data entities', 'Number of attributes', 'Number of unique plant id',
+                     'Number of unique plant name']
 
     return summary
 
@@ -359,7 +359,7 @@ def match_aneel_ons():
     # read the dataset
     ons, _, aneel = get_data()
 
-    # group the ons based on the unique paire of plant_id and plant_name
+    # group the ons based on the unique pair of plant_id and plant_name
     ons_unique = ons.groupby(['plant_id', 'plant_name']).agg(
         {'ons_name': list, 'capacity': sum, 'type': list, 'grid_mode': list, 'state': list,
          'primary': list}).reset_index()
@@ -403,8 +403,8 @@ def main_generate_report():
 
         # difference of installed capacity between ANEEL-SIGA and ONS
         # national per type
-        calculate_installed_cap_diff(compare_installed_cap_per_type().groupby('state').sum()).to_excel(writer,
-                                                                                                       sheet_name='per_type_cap')
+        calculate_installed_cap_diff(compare_installed_cap_per_type().groupby('state').sum()
+                                     ).to_excel(writer, sheet_name='per_type_cap')
         # federal state level per type
         calculate_installed_cap_diff(compare_installed_cap_per_type()).to_excel(writer,
                                                                                 sheet_name='per_type_per_state_cap')
@@ -424,4 +424,3 @@ def main_generate_report():
 
 if '__name__' == '__main__':
     main_generate_report()
-

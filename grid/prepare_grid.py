@@ -1,7 +1,7 @@
 # -*- coding:utf-8 -*-
 
 __version__ = '0.1.0'
-__maintainer__ = 'Ying Deng 27.10.2021'
+__maintainer__ = 'Ying Deng 21.07.2022'
 __authors__ = 'Ying Deng'
 __credits__ = 'Ying Deng'
 __email__ = 'Ying.Deng@dlr.de'
