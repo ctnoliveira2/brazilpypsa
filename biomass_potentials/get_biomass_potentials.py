@@ -19,7 +19,6 @@ Note:
 
 """
 import sys
-
 import pandas as pd
 
 sys.path.append('../')
@@ -41,7 +40,7 @@ def get_biomass_geographically_installable_potential(year):
         - resolution: municipality level, annual
         - what is the economic potential in paper: the potential for electricity generation from biomass residues distributed within a 50 km radius of the biomass thermal plant. The biomass thermal power plants includes the installed and the planning one from ANEEL. However, the raw dataset of power plants is not accessible. We instead use the current version of ANEEL SIGA datasset.
         - notes:
-            - in the paper the total theoretic potential is 143 TWh/y, however, the data is not provided by the author. In the "Copia de Dados GIS potencial biomassa3_potencial técnico y sustentable_v1.xlsx", the total 127 TWh/y, which is a out-of-date version.
+            - in the paper the total theoretic potential is 143 TWh/y, however, the data is not provided by the author. In the "Copia de Dados GIS potencial biomassa3_potencial técnico y sustentable_v1.xlsx", the total 127 TWh/y, which is an out-of-date version.
             - in the data, no state "DF"
             - unit [MWh/y], note in cell K2 of the "raw_Potencial económico_dentro del círculo2_unit correct.xlsx", the unit [KWh/y], which is corrected by K1 (marked in red)
 
@@ -56,10 +55,10 @@ def get_biomass_geographically_installable_potential(year):
     skiprows = list(range(4850, 5019))
     skiprows.append(0)
     potential_gen = pd.read_excel('raw/raw_Potencial económico_dentro del círculo2_unit correct.xlsx',
-                                  usecols=[4, 10], skiprows=skiprows, na_values='')  # MWh
+                                  sheet_name=0, usecols=[4, 10], skiprows=skiprows, na_values='')  # MWh
     potential_gen = translate_pt_to_en_df(potential_gen, 'column_bio_potential')
     potential_gen = potential_gen.groupby('state').sum().squeeze()
-    potential_gen = potential_gen[potential_gen != 0].rename('value').round(decimals=2)  # drop Zeros
+    potential_gen = potential_gen[potential_gen != 0].rename('value').round(decimals=2)  # drop zeros
     gen_cap = potential_gen / (0.6 * 8760)  # convert to capacity MW
     # get the sum of the ANEEL capacity, installed + planning
     aneel_cap = get_installed_cap_per_type_state_aneel(year).query("type=='biomass'")
