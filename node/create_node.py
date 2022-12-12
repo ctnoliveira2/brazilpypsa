@@ -16,7 +16,9 @@ import geopandas as gpd
 import matplotlib.pyplot as plt
 
 sys.path.append('../')
-from utility_for_data import translate_pt_to_en_df, create_folder, plot_setting
+from utility_for_data import create_folder
+from utility_for_data import plot_setting
+from utility_for_data import translate_pt_to_en_df
 
 
 def get_node_by_state():
@@ -37,8 +39,8 @@ def get_node_by_state():
     except (FileNotFoundError, fiona.errors.DriverError) as e:
         create_folder('results')
         state_node = gpd.read_file(f'{os.path.dirname(os.path.realpath(__file__))}/raw/BR_UF_2020.shp'
-                                   ).to_crs('epsg:4087')
-        state_node = translate_pt_to_en_df(state_node, 'column_state_shp')[['state', 'state_full', 'geometry']]
+                                   ).set_crs('epsg:4674').to_crs(crs=4087, epsg='epsg')
+        state_node = translate_pt_to_en_df(state_node, 'column_state_shp')[['state', 'state_name', 'geometry']]
         # use the centroid of the polygon to represent the position of the node (attributes: "x", "y" in REFuelsESM)
         state_node["x"] = state_node.centroid.x
         state_node["y"] = state_node.centroid.y
@@ -79,5 +81,6 @@ def plot_node():
     plt.close('all')
 
 
-if '__name__' == '__main__':
-    plot_node()
+# if '__name__' == '__main__':
+get_node_by_state()
+plot_node()

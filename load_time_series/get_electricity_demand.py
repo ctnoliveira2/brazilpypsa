@@ -9,7 +9,7 @@ __date__ = '05.03.2021'
 __status__ = 'dev'  # options are: dev, test, prod
 __copyright__ = 'DLR'
 
-"""A module-level docstring
+"""Module-level docstring
 Disaggregate the regional, hourly electricity demand to state-level, hourly:  
 - The electricity demand from ONS is given: per electric region (defined by national interconnect grid), hourly
 - Heuristic method to disaggregate (up-sample) it in state (regarded as node in the model) in Brazil
@@ -34,9 +34,14 @@ import pandas as pd
 from matplotlib import pyplot as plt
 
 sys.path.append('../../')
-from utility_for_data import (translate_pt_to_en_df, hourly_timestamp_for_given_year, fill_nan_7_days_in_df,
-                              sin_state_region_mapping_in_series, create_folder, remove_outliers, find_outliers,
-                              plot_setting)
+from utility_for_data import create_folder
+from utility_for_data import fill_nan_7_days_in_df
+from utility_for_data import find_outliers
+from utility_for_data import hourly_timestamp_for_given_year
+from utility_for_data import plot_setting
+from utility_for_data import remove_outliers
+from utility_for_data import sin_state_region_mapping_in_series
+from utility_for_data import translate_pt_to_en_df
 
 logger = logging.getLogger(__name__)
 
@@ -74,8 +79,7 @@ def read_ons_load():
     except FileNotFoundError:
         create_folder('resource')
         # read in dataset
-        raw_file = f"{os.path.dirname(os.path.realpath(__file__))}/raw" \
-                   f"/raw_Simples_Carga_de_Energia_Dia_Hora_Full_Data_data.csv"
+        raw_file = f"{os.path.dirname(os.path.realpath(__file__))}/raw/raw_Simples_Carga_de_Energia_Dia_Hora_Full_Data_data.csv"
         ons = pd.read_csv(raw_file,
                           sep=';', thousands='.',
                           usecols=[1, 2, 6],
@@ -91,7 +95,7 @@ def read_ons_load():
         ons = ons.loc['1999':'2020']
 
         # check nan value for the daily index, if exists, fill the NaNs with the value 7 days ago or after
-        idt_hourly = [hourly_timestamp_for_given_year(str(year)) for year in
+        idt_hourly = [hourly_timestamp_for_given_year(str(y)) for y in
                       range(min(ons.index.year), max(ons.index.year) + 1)]
         idt_hourly = pd.DatetimeIndex(np.hstack(idt_hourly))
         idt_hourly.name = ons.index.name
@@ -103,7 +107,7 @@ def read_ons_load():
 
             # export the data report of missing data
             # chr(92) being the ASCII code for backslash '\\'
-            with open(f"resource/DATA_REPORT_{raw_file.split(chr(92))[-1]}.txt", 'a') as file:
+            with open(f"resource/DATA_REPORT_{raw_file.split(chr(92))[-1].split('/')[-1]}.txt", 'a') as file:
                 # indent keyword argument is set it automatically adds newlines
                 json.dump(report_dict, file, indent=2)
 
@@ -118,21 +122,21 @@ def read_ons_load():
     return ons  # MWh
 
 
-def read_epe_load(tag='consumption'):
+def read_epe_load(t='consumption'):
     """Extract total and sectoral values of annual electricity consumption/consumer for each state from EPE
 
     Notes:
         - source: Table 4.2-4.28, `EPE<https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/anuario-estatistico-de-energia-eletrica>`
         - annual electricity demand
         - 2012 - 2020
-        - 27 states: 26 federal states + Brasilia
+        - 27 states: 26 federal states + Brasília
         - The information is in English, so only the federal state information is converted to abbreviations.
         - the unit of original dataset is GWh for consumption
         - the unit of the output is MWh for consumption
         - end-use sector defined in EPE are: 'Residential', 'Industrial', 'Commercial', 'Rural', 'Public Sector', 'Public Lighting' 'Public Service', 'Total' (manually aggregated)
 
     Args:
-        tag: str, define the info to read from EPE
+        t: str, define the info to read from EPE
             - 'consumption': default, total and sectoral consumption per state, unit MWh
             - 'consumer': total and sectoral number of consumer, no unit
 
@@ -142,7 +146,7 @@ def read_epe_load(tag='consumption'):
             - if tag = 'consumer', total and sectoral values of annual consumer per year and per federal state
     """
     try:
-        epe = pd.read_csv(f'resource/epe_sectoral annual electricity {tag}_2012-2020.csv', index_col=0)
+        epe = pd.read_csv(f'resource/epe_sectoral annual electricity {t}_2012-2020.csv', index_col=0)
 
     except FileNotFoundError:
         # dict of sheet name of electricity consumption/consumers and the state, added manually
@@ -210,13 +214,13 @@ def read_epe_load(tag='consumption'):
             temp_res = translate_pt_to_en_df(temp_res, 'state')
             return temp_res
 
-        if tag == 'consumption':
+        if t == 'consumption':
             epe_total = extract_total(raw_df=df, i_row=0)
             epe_sector = extract_per_sector(raw_df=df, start=1, end=8)
             epe = pd.concat([epe_total, epe_sector])
             # convert unit from GWh to MWh
             epe['value'] *= 1e3
-        elif tag == 'consumer':
+        elif t == 'consumer':
             epe_total = extract_total(raw_df=df, i_row=9)
             epe_sector = extract_per_sector(raw_df=df, start=10, end=17)
             epe = pd.concat([epe_total, epe_sector])
@@ -227,7 +231,7 @@ def read_epe_load(tag='consumption'):
 
         epe['time'] = epe['time'].astype('int64')
         epe = epe.sort_values(['state', 'time', 'sector'])
-        epe.to_csv(f'resource/epe_sectoral annual electricity {tag}_2012-2020.csv')
+        epe.to_csv(f'resource/epe_sectoral annual electricity {t}_2012-2020.csv')
 
     return epe
 
@@ -246,7 +250,7 @@ def compare_ons_epe_total_per_year():
     ons_total.name = 'ons'
 
     # read EPE annual national electricity demand - hourly, classified in four 26 federal states + Brasília
-    epe_total = read_epe_load(tag='consumption').query("sector=='Total'").groupby(['time']).sum().squeeze()
+    epe_total = read_epe_load(t='consumption').query("sector=='Total'").groupby(['time']).sum().squeeze()
     epe_total.name = 'epe'
 
     comparison = pd.concat([ons_total, epe_total], join='inner', axis=1)
@@ -276,11 +280,11 @@ def compare_ons_epe_per_region_per_year():
                                sheet_name='(ons-epe) div ons %')
 
 
-def get_state_region_factor(tag='consumption'):
+def get_state_region_factor(t='consumption'):
     """ Get the state region factor as weighting factor to distribute the regional value to federal states
 
     Args:
-        - tag: str, the parameter to be used as distribution, support:
+        - t: str, the parameter to be used as distribution, support:
             - "consumption": total consumption at federal state to distribute at federal state level
             - "consumer": total consumer at federal state to distribute at federal state level
             - "consumption in sectors": sectoral consumption of electricity to distribute at federal state level and sector
@@ -290,7 +294,7 @@ def get_state_region_factor(tag='consumption'):
         - factor = annual demand of state / annual demand of the sum of the belonging regions
         e.g.,
             state                region              demand at 2012
-            Parana               South                 1.0
+            Paraná               South                 1.0
             Santa Catarina       South                 1.0
             Rio Grande do Sul    South                 1.0
 
@@ -301,8 +305,8 @@ def get_state_region_factor(tag='consumption'):
         - columns: 'time', 'region', 'factor'
     """
     # get the yearly sum for each states from EPE dataset
-    # map the states and region according the to classification in ONS data
-    epe_annual = read_epe_load(tag=tag).set_index('state')
+    # map the states and region according to the classification in ONS data
+    epe_annual = read_epe_load(t=t).set_index('state')
     sin = sin_state_region_mapping_in_series()
     epe_annual['region'] = sin
 
@@ -310,6 +314,7 @@ def get_state_region_factor(tag='consumption'):
         columns={'value': 'sum'})
 
     # plot the annual total value
+    plt.close('all')
     fig, ax = plot_setting(figure_size=(8, 4))
     yearly_region_total.pivot(index='time', columns='region', values='sum'
                               ).plot(ax=ax, kind='bar', stacked=True, ylabel='MWh', xlabel='')
@@ -324,26 +329,28 @@ def get_state_region_factor(tag='consumption'):
     return factor
 
 
-def get_state_hourly(tag='consumption', base_year='2020'):
+def get_state_hourly(t='consumption', base_year='2020'):
     """Get the state hourly data: map the annual state data from EPE onto the region hourly data from ONS
     Args:
-        - sector: str, identify the demand of what sector to be return, support 'Residential', 'Industrial', 'Commercial', 'Rural', 'Public Sector', 'Public Lighting' 'Public Service', 'Total' (aggregated)
-        - base_year: int
+        - t: str, parameter to distribute the regional demand to federal-state level
+        - base_year: int, year of interest
     Notes: unit: MWh
     """
     try:
-        res = pd.read_csv(f"results/distribute_by_{tag}/Hourly_sectoral_electricity_demand_per_state_{base_year}.csv",
+        res = pd.read_csv(f"results/distribute_by_{t}/Hourly_sectoral_electricity_demand_per_state_{base_year}.csv",
                           index_col=0)
         res['time'] = pd.to_datetime(res['time'], format="%Y-%m-%d %H:%M:%S")  # format='%d.%m.%Y %H:%M:%S'
     except FileNotFoundError:
-        create_folder(f'results/distribute_by_{tag}')
+        create_folder('results')
+        create_folder(f'results/distribute_by_{t}')
         # select the hourly data from ONS dataset based on the time range of EPE dataset
-        if not isinstance(base_year, int): base_year = int(base_year)
-        # the year is limited by EPE dataset since it has less data than ONS dataset
+        if not isinstance(base_year, int):
+            base_year = int(base_year)
+        # the year is limited by EPE dataset since it has fewer data than ONS dataset
         if base_year not in range(2012, 2020):
             assert "Only support year 2012-2020"
         hourly_ons = read_ons_load().pivot_table(index='time', values='value', columns='region').loc[str(base_year)]
-        state_region_factor = get_state_region_factor(tag=tag).set_index('state').query("time==@base_year")
+        state_region_factor = get_state_region_factor(t=t).set_index('state').query("time==@base_year")
 
         # align the end-use sector to IEA defined sector, Industry, Transport, Buildings, Others
         end_sector_mapping = {
@@ -378,7 +385,7 @@ def get_state_hourly(tag='consumption', base_year='2020'):
         res = pd.concat(res_list)
 
         # store the results
-        res.to_csv(f"results/distribute_by_{tag}/Hourly_sectoral_electricity_demand_per_state_{base_year}.csv")
+        res.to_csv(f"results/distribute_by_{t}/Hourly_sectoral_electricity_demand_per_state_{base_year}.csv")
 
     return res
 
@@ -441,42 +448,48 @@ def plot_ons_ts_region():
                     dpi=500, bbox_inches='tight')
 
 
-def plot_hourly_load_state(tag='consumption'):
+def plot_hourly_load_state(t='consumption'):
     """ plot the time series after processing - hourly, per state"""
     # %% Time Series Analysis
     # TODO: streamchart, https://www.python-graph-gallery.com/web-streamchart-with-matplotlib
     # prepare data, convert MWh to GWh
-    state_ts = pd.concat([pd.read_csv(f, index_col=0) for f in glob.glob(f'results/distribute_by_{tag}/*.csv')]).query(
+    state_ts = pd.concat([pd.read_csv(f, index_col=0) for f in glob.glob(f'results/distribute_by_{t}/*.csv')]).query(
         "sector=='Total'")
-    state_ts = state_ts.pivot_table(index='time', columns='state', values='value') / 1e3
+    state_ts = state_ts.pivot_table(index='time', columns='state', values='value') / 1e6  # TWh
     state_ts.index = pd.to_datetime(state_ts.index, format='%Y-%m-%d %H:%M:%S')
 
+    plt.close('all')
     fig, ax = plot_setting(figure_size=(8, 4))
     # three day could show to inter day x-labels 12:00
     three_day = state_ts['2020-03-16':'2020-03-18']
     three_day.plot(ax=ax)
-    ax.set_ylabel(f'GWh')
+    ax.set_ylabel(f'TWh')
     ax.set_xlabel('')
     ax.legend(ncol=2, bbox_to_anchor=(1.0, 1.0))
     ax.get_legend().set_title('state')
     ax.set_ylim(ymin=0)
     plt.tight_layout()
-    fig.savefig(fname=f'results/distribute_by_{tag}/2020-03-16~18_per state_electricity load_distributed_by_{tag}.png')
+    fig.savefig(fname=f'results/distribute_by_{t}/2020-03-16~18_per_state_electricity load_distributed_by_{t}.png')
 
     # stacked area plot of the time series - daily, hourly, weekly
+    plt.close('all')
     for temporal in ['hourly', 'daily', 'weekly']:
         fig, ax = plot_setting(figure_size=(8, 4))
         # inspiration: https://stackoverflow.com/questions/14029245/putting-an-if-elif-else-statement-on-one-line
         df = state_ts if temporal == 'hourly' else (
             state_ts.resample('d').sum() if temporal == 'daily' else state_ts.resample('w').sum())
-        df.plot.area(ax=ax, stacked=True, linewidth=0.1, colormap='Blues')
-        ax.set_ylabel(f'GWh')
+        df.plot.area(ax=ax, stacked=True, linewidth=0.1,
+                     color=['#2a9d8f', '#264653', '#e9c46a', '#f4a261', '#283618', '#6d6875', '#f1faee',
+                            '#a8dadc', '#457b9d', '#ff006e', '#cdb4db', '#ffc8dd', '#ffafcc', '#bde0fe',
+                            '#a2d2ff', '#606c38', '#e76f51', '#fefae0', '#dda15e', '#bc6c25', '#003049',
+                            '#d62828', '#80ffdb', '#fcbf49', '#eae2b7', '#3a86ff', '#8338ec'])  # colormap='Blues')
+        ax.set_ylabel(f'TWh')
         ax.set_xlabel('')
-        ax.legend(ncol=2, bbox_to_anchor=(1.0, 1.0))
+        ax.legend(ncol=2, bbox_to_anchor=(1.01, 1.0), frameon=False)
         ax.get_legend().set_title('state')
         plt.tight_layout()
         fig.savefig(
-            fname=f'results/distribute_by_{tag}/{temporal}_per state_electricity load_2012-2020_distributed_by_{tag}.png',
+            fname=f'results/distribute_by_{t}/{temporal}_per_state_electricity load_2012-2020_distributed_by_{t}.png',
             dpi=500, bbox_inches='tight')
 
 
@@ -514,7 +527,6 @@ def summary_load():
     plot_remove_outlier(year=None)
     compare_ons_epe_per_region_per_year()
     compare_ons_epe_total_per_year()
-
     # state level summary
     plot_hourly_load_state()
 
@@ -522,7 +534,8 @@ def summary_load():
 if '__name__' == '__main__':
     for year in range(2012, 2021):
         for tag in ['consumption', 'consumer']:
-            get_state_hourly(tag=tag, base_year=str(year))
+            get_state_hourly(t=tag, base_year=str(year))
 
-    plot_hourly_load_state(tag='consumer')
+    plot_hourly_load_state(t='consumption')
+    plot_hourly_load_state(t='consumer')
     summary_load()
