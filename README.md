@@ -110,7 +110,7 @@ Install python dependency
 ```
 
 ## License
-Copyright <2022> [Deng, Ying](https://orcid.org/0000-0001-5063-3015), [DLR-VE](https://www.dlr.de/ve/desktopdefault.aspx/tabid-12472/21440_read-49440/)
+Copyright <2022> [German Aerospace Center Institute for Networked Energy Systems](https://www.dlr.de/ve/desktopdefault.aspx/tabid-12472/21440_read-49440/)
 
 Under the open source [BSD-3-Clause](LICENSE.txt)
 

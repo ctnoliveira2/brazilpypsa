@@ -206,12 +206,12 @@ def compare_nr_data_entities_unique_plant_id():
     ons, epe, aneel = get_data()
 
     # get the statistics of numbers for each dataset
-    ons_nr = pd.Series([ons.shape[0], ons.shape[1], ons.plant_name.unique().shape[0], ons.plant_id.unique().shape[0]],
+    ons_nr = pd.Series([ons.shape[0], ons.shape[1], ons.plant_id.unique().shape[0], ons.plant_name.unique().shape[0]],
                        name='ONS Historical Database')
-    epe_nr = pd.Series([epe.shape[0], epe.shape[1], epe.plant_name.unique().shape[0], epe.plant_id.unique().shape[0]],
+    epe_nr = pd.Series([epe.shape[0], epe.shape[1], epe.plant_id.unique().shape[0], epe.plant_name.unique().shape[0]],
                        name='EPE Webmap')
-    aneel_nr = pd.Series([aneel.shape[0], aneel.shape[1], aneel.plant_name.unique().shape[0],
-                          aneel.plant_id.unique().shape[0]], name='ANEEL-SIGA')
+    aneel_nr = pd.Series([aneel.shape[0], aneel.shape[1], aneel.plant_id.unique().shape[0],
+                         aneel.plant_name.unique().shape[0]], name='ANEEL-SIGA')
 
     # prepare the summary
     summary = pd.concat([ons_nr, epe_nr, aneel_nr], axis=1)
@@ -403,7 +403,7 @@ def main_generate_report():
 
         # difference of installed capacity between ANEEL-SIGA and ONS
         # national per type
-        calculate_installed_cap_diff(compare_installed_cap_per_type().groupby('state').sum()
+        calculate_installed_cap_diff(compare_installed_cap_per_type().groupby('type').sum()
                                      ).to_excel(writer, sheet_name='per_type_cap')
         # federal state level per type
         calculate_installed_cap_diff(compare_installed_cap_per_type()).to_excel(writer,
@@ -417,10 +417,10 @@ def main_generate_report():
 
         # difference of installed capacity between ANEEL-SIGA and ONS
         # match each power plants and sum the results by states
-        plant_id_matched_aneel_epe, plant_id_unmatched_aneel_epe = match_aneel_ons()
-        plant_id_matched_aneel_epe.to_excel(writer, sheet_name='id_matched_aneel_ons')
-        plant_id_unmatched_aneel_epe.to_excel(writer, sheet_name='id_unmatched_aneel_ons')
+        plant_id_matched_aneel_ons, plant_id_unmatched_aneel_ons = match_aneel_ons()
+        plant_id_matched_aneel_ons.to_excel(writer, sheet_name='id_matched_aneel_ons')
+        plant_id_unmatched_aneel_ons.to_excel(writer, sheet_name='id_unmatched_aneel_ons')
 
 
-if '__name__' == '__main__':
-    main_generate_report()
+# if '__name__' == '__main__':
+main_generate_report()
