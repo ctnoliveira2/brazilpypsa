@@ -1,6 +1,6 @@
 BSD-3-Clause
 
-Copyright <2022> <[German Aerospace Center Institute for Networked Energy Systems](https://www.dlr.de/ve/en/desktopdefault.aspx/tabid-12472/21440_read-49440/)>
+Copyright <2022> German Aerospace Center Institute for Networked Energy Systems
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 

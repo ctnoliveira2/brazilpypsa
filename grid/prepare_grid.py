@@ -111,6 +111,9 @@ def read_shp_line_subs_from_epe(shp_kind_en):
 def read_shp_power_plants_from_epe():
     """Read in the power plants of installed and planned from EPE Webmap dataset; installed capacity is converted
     from kW to MW.
+    Notes:
+        - plant_id has duplicates
+        - Gindaí and Espraiado don't have plant_id
 
     Returns
         - gdf: gpd.GeoDataFrame, the cleaned dataset of power plants information from EPE Webmap
