@@ -267,7 +267,7 @@ def plot_per_state_inflow(base_year=2020, phase='operation'):
     (state_inflow/1e3).plot(ax=ax, linewidth=1.5,
                             color=['#2a9d8f', '#264653', '#e9c46a', '#f4a261', '#283618', '#6d6875', '#f1faee',
                                    '#a8dadc', '#457b9d', '#ff006e', '#cdb4db', '#ffc8dd', '#ffafcc', '#bde0fe',
-                                   '#a2d2ff', '#606c38', '#e76f51', '#fefae0', '#dda15e', '#bc6c25', '#003049',
+                                   '#a2d2ff', '#606c38', '#e76f51', '#06d6a0', '#dda15e', '#bc6c25', '#003049',
                                    '#d62828', '#80ffdb', '#fcbf49', '#eae2b7', '#3a86ff', '#8338ec'])
     ax.set_ylabel(f'GWh')
     ax.set_xlabel('')

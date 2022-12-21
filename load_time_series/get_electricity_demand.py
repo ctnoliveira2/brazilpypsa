@@ -134,6 +134,7 @@ def read_epe_load(t='consumption'):
         - the unit of original dataset is GWh for consumption
         - the unit of the output is MWh for consumption
         - end-use sector defined in EPE are: 'Residential', 'Industrial', 'Commercial', 'Rural', 'Public Sector', 'Public Lighting' 'Public Service', 'Total' (manually aggregated)
+        - note: only the "Total" is to be used as the disaggregation factor for load profiles
 
     Args:
         t: str, define the info to read from EPE
@@ -350,39 +351,16 @@ def get_state_hourly(t='consumption', base_year='2020'):
         if base_year not in range(2012, 2020):
             assert "Only support year 2012-2020"
         hourly_ons = read_ons_load().pivot_table(index='time', values='value', columns='region').loc[str(base_year)]
-        state_region_factor = get_state_region_factor(t=t).set_index('state').query("time==@base_year")
+        # get the factor of disaggregation (regional -> federal state)
+        state_region_factor = get_state_region_factor(t=t).set_index('state'
+                                                                     ).query("time==@base_year and sector=='Total'")
 
-        # align the end-use sector to IEA defined sector, Industry, Transport, Buildings, Others
-        end_sector_mapping = {
-            'Buildings': ['Residential', 'Commercial', 'Public Sector', 'Public Lighting' 'Public Service', 'Own Use'],
-            'Industry': ['Industrial'],
-            'Other': ['Rural'],
-            'Total': ['Total']}
-        sector_list = []
-        for new_sector, old_sector in end_sector_mapping.items():
-            a = state_region_factor[state_region_factor['sector'].isin(old_sector)].groupby(
-                ['state', 'time', 'region']).sum().reset_index()
-            a['sector'] = new_sector
-            sector_list.append(a)
-        new_sector_factor = pd.concat(sector_list)
-
-        # distribute the four region electricity consumption to sectoral electricity consumption per state
-
-        res_list = []
-        for sector in end_sector_mapping.keys():
-            # rebuild the hourly load for each state
-            data = pd.DataFrame(index=hourly_ons.index, columns=state_region_factor.index.unique())
-            sector_factor = new_sector_factor[new_sector_factor['sector'] == sector]
-            for i, v in sector_factor.iterrows():
-                state, region, factor = v['state'], v['region'], v['factor']
-                data[state] = hourly_ons[region] * factor
-            data = data.melt(
-                ignore_index=False).reset_index()  # the type of value has been changed from float to object
-            data['value'] = pd.to_numeric(data['value']).round(2)
-            data['sector'] = sector
-            res_list.append(data)
-
-        res = pd.concat(res_list)
+        res = pd.DataFrame(index=hourly_ons.index, columns=state_region_factor.index.unique())
+        for i, v in state_region_factor.iterrows():
+            state, region, factor = i, v['region'], v['factor']
+            res[state] = hourly_ons[region] * factor
+        res = res.melt(ignore_index=False).reset_index()  # the type of value has been changed from float to object
+        res['value'] = pd.to_numeric(res['value']).round(2)
 
         # store the results
         res.to_csv(f"results/distribute_by_{t}/Hourly_sectoral_electricity_demand_per_state_{base_year}.csv")
@@ -453,8 +431,7 @@ def plot_hourly_load_state(t='consumption'):
     # %% Time Series Analysis
     # TODO: streamchart, https://www.python-graph-gallery.com/web-streamchart-with-matplotlib
     # prepare data, convert MWh to GWh
-    state_ts = pd.concat([pd.read_csv(f, index_col=0) for f in glob.glob(f'results/distribute_by_{t}/*.csv')]).query(
-        "sector=='Total'")
+    state_ts = pd.concat([pd.read_csv(f, index_col=0) for f in glob.glob(f'results/distribute_by_{t}/*.csv')])
     state_ts = state_ts.pivot_table(index='time', columns='state', values='value') / 1e6  # TWh
     state_ts.index = pd.to_datetime(state_ts.index, format='%Y-%m-%d %H:%M:%S')
 
@@ -481,8 +458,8 @@ def plot_hourly_load_state(t='consumption'):
         df.plot.area(ax=ax, stacked=True, linewidth=0.1,
                      color=['#2a9d8f', '#264653', '#e9c46a', '#f4a261', '#283618', '#6d6875', '#f1faee',
                             '#a8dadc', '#457b9d', '#ff006e', '#cdb4db', '#ffc8dd', '#ffafcc', '#bde0fe',
-                            '#a2d2ff', '#606c38', '#e76f51', '#fefae0', '#dda15e', '#bc6c25', '#003049',
-                            '#d62828', '#80ffdb', '#fcbf49', '#eae2b7', '#3a86ff', '#8338ec'])  # colormap='Blues')
+                            '#a2d2ff', '#606c38', '#e76f51', '#06d6a0', '#dda15e', '#bc6c25', '#003049',
+                            '#d62828', '#80ffdb', '#fcbf49', '#eae2b7', '#3a86ff', '#8338ec'])
         ax.set_ylabel(f'TWh')
         ax.set_xlabel('')
         ax.legend(ncol=2, bbox_to_anchor=(1.01, 1.0), frameon=False)

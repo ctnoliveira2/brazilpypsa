@@ -289,11 +289,14 @@ def match_aneel_epe():
     """Match each power plants
         - set the plant type based on EPE
         - 'wave' reminds
+        - group EPE by plant_id for matching (note: to be improved, as it may introduce errors)
 
     Notes:
         - unit of capacity is MW
         - both ANEEL-SIGA and EPE contains capacity in operation and planned
-        - the plant_id in EPE and ANEEL-SIGA is unique
+        - the plant_id in ANEEL-SIGA is unique
+        - the plant_id is not unique and has missing value (2), therefore
+            - we first group the EPE by its plant_id and the plant_name (no missing values)
         - by matching, we have to steps:
             plant_id matched?
                 if yes, check:
@@ -309,18 +312,20 @@ def match_aneel_epe():
 
     # process the data for merging
     epe = get_state_from_plant_id(epe)
+
+    epe_unique = epe.groupby(['plant_id', 'plant_name']).agg({'capacity': sum, 'phase': list,
+                                                              'type': list, 'state': list}).reset_index()
+    epe_unique['type'] = epe_unique['type'].apply(lambda x: list(set(x))).apply(lambda x: x[0] if len(x) == 1 else x)
+    epe_unique['state'] = epe_unique['state'].apply(lambda x: list(set(x))).apply(lambda x: x[0] if len(x) == 1 else x)
+    epe_unique['phase'] = epe_unique['phase'].apply(lambda x: list(set(x))).apply(lambda x: x[0] if len(x) == 1 else x)
+
     # change the value of 'type' (plant type) based on the classification of 'type' defined in EPE
     # i.e., refine thermal in column 'type' to fossil_thermal and biomass_thermal based on the column 'fuel_type'
     aneel.loc[aneel['fuel_type'] == 'Fossil', 'type'] = 'fossil_thermal'
     aneel.loc[aneel['fuel_type'] == 'Biomass', 'type'] = 'biomass_thermal'
-    # check whether duplicated rows exist
-    if not epe[epe.duplicated()].empty:
-        assert 'EPE dataset contains duplicated plant_id'
-    elif not aneel[aneel.duplicated()].empty:
-        assert 'ANEEL dataset contains duplicated plant_id'
 
     # merge ANEEL-SIGA and EPE Webmap data based on attribute "plant_id"
-    merge_res = pd.merge(aneel, epe, on='plant_id', how='outer', indicator=True
+    merge_res = pd.merge(aneel, epe_unique, on='plant_id', how='outer', indicator=True
                          ).sort_values(by=['type_x', 'type_y'])
     # case of matching
     matched = merge_res.query("_merge=='both'").copy()
