@@ -282,7 +282,7 @@ def plot_per_state_inflow(base_year=2020, phase='operation'):
 if __name__ == '__main__':
     for y in list(range(2012, 2021)):
         for p in ['operation', 'planning']:
-            # get_state_hourly_inflow(base_year=y, phase=p)
+            get_state_hourly_inflow(base_year=y, phase=p)
             plot_per_state_inflow(base_year=y, phase=p)
 
             # # % analysis

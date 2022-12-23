@@ -98,5 +98,5 @@ def get_biomass_geographically_installable_potential(year):
 
 
 if __name__ == '__main__':
-    for base_year in list(range(2012, 2020)):
+    for base_year in list(range(2012, 2021)):
         get_biomass_geographically_installable_potential(year=base_year)

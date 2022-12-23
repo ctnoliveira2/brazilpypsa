@@ -338,7 +338,7 @@ def get_state_hourly(t='consumption', base_year='2020'):
     Notes: unit: MWh
     """
     try:
-        res = pd.read_csv(f"results/distribute_by_{t}/Hourly_sectoral_electricity_demand_per_state_{base_year}.csv",
+        res = pd.read_csv(f"results/distribute_by_{t}/Hourly_electricity_demand_per_state_{base_year}.csv",
                           index_col=0)
         res['time'] = pd.to_datetime(res['time'], format="%Y-%m-%d %H:%M:%S")  # format='%d.%m.%Y %H:%M:%S'
     except FileNotFoundError:
@@ -363,7 +363,7 @@ def get_state_hourly(t='consumption', base_year='2020'):
         res['value'] = pd.to_numeric(res['value']).round(2)
 
         # store the results
-        res.to_csv(f"results/distribute_by_{t}/Hourly_sectoral_electricity_demand_per_state_{base_year}.csv")
+        res.to_csv(f"results/distribute_by_{t}/Hourly_electricity_demand_per_state_{base_year}.csv")
 
     return res
 
@@ -513,6 +513,6 @@ if '__name__' == '__main__':
         for tag in ['consumption', 'consumer']:
             get_state_hourly(t=tag, base_year=str(year))
 
-    plot_hourly_load_state(t='consumption')
-    plot_hourly_load_state(t='consumer')
-    summary_load()
+        plot_hourly_load_state(t='consumption')
+        plot_hourly_load_state(t='consumer')
+        summary_load()
