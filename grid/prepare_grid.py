@@ -644,7 +644,7 @@ def get_ac_hvdc_network(only_operation=False):
         model_lines = model_lines.query("phase=='operation'")
         file_tag = 'only_operation'
     else:
-        file_tag = 'operation_and_planed'
+        file_tag = 'operation_and_planned'
     ac = model_lines.loc[model_lines['carrier'] == 'ac'].copy()
 
     # simplify network to 380 kV -> convert the voltage to 380 kV

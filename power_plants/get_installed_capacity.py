@@ -448,8 +448,8 @@ def plot_map_per_plant_aneel():
     ax.set_aspect('equal')
     ax.axis('off')
 
-    fig.savefig(f'resource/ANEEL_SIGA_processed_plants_all_phase.png',
-                dpi=300, bbox_inches='tight')
+    fig.savefig(f'resource/ANEEL_SIGA_processed_plants_all_phase.jpg',
+                dpi=500, bbox_inches='tight')
 
 
 def summary_installed_cap_per_type_state_aneel(base_year):
