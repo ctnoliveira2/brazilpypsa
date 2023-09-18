@@ -1,15 +1,19 @@
 # Open Brazilian Energy Data
 
 ## Publication
-This repository is the official implementation of the paper [[XXX]].
+This repository is the official implementation of the paper [Harmonized and Open Energy Dataset for Modeling a Highly Renewable Brazilian Power System](https://rdcu.be/c6c7D).
+
 
 Citation:
 ```
-@article{XX,
-  title={XX},
-  author={XX},
-  journal={XX},
-  year={2022}
+@article{deng_harmonized_2023,
+  title={Harmonized and Open Energy Dataset for Modeling a Highly Renewable Brazilian Power System},
+  author={Deng, Ying and Cao, Karl-Kien and Hu, Wenxuan and Stegen, Roland and von Krbek, Kai and Soria, Rafael and Rochedo, Pedro Rua Rodriguez and Jochem, Patrick},
+  journal={Scientific Data},
+  year={2023},
+  volume={10},
+  pages={103},
+  doi={https://doi.org/10.1038/s41597-023-01992-9}
 }
 ```
 
@@ -35,7 +39,7 @@ There is an overview of the categories in the dataset.
 
 
 ## How to use
-To use the harmonized English version of the dataset directly, you can download it from the [Zenodo](https://doi.org/10.5281/zenodo.6951435). The metadata can be found in the paper XXX.  
+To use the harmonized English version of the dataset directly, you can download it from the [Zenodo](https://doi.org/10.5281/zenodo.6951435). The metadata can be found in the paper [Harmonized and Open Energy Dataset for Modeling a Highly Renewable Brazilian Power System](https://rdcu.be/c6c7D).  
 
 This repository contains scripts for data processing, plotting and analysis covered in the paper.  
 
@@ -100,7 +104,7 @@ Have ``conda`` (alternative: minconda, mamba) installed on your operating system
 Download ``Open Brazilian Energy Data`` from our Gitlab repository  
 
 ```bash 
-    /path/without/spaces % git clone https://gitlab.dlr.de/deng_yi/open_brazilian_energy_data.git
+    /path/without/spaces % git clone https://gitlab.com/dlr-ve/esy/open-brazil-energy-data/open-brazilian-energy-data.git
 ```
 
 Install python dependency
@@ -116,5 +120,5 @@ Under the open source [BSD-3-Clause](LICENSE.txt)
 
 
 ## Contact
-Deng, Ying [ying.deng@dlr.de](mailto:ying.deng@dlr.de)
+Deng, Ying [dengying8421@gmail.com](mailto:dengying8421@gmail.com)
 
