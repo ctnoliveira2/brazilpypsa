@@ -8,7 +8,7 @@ Citation:
 ```
 @article{deng_harmonized_2023,
   title={Harmonized and Open Energy Dataset for Modeling a Highly Renewable Brazilian Power System},
-  author={Deng, Ying and Cao, Karl-Kien and Hu, Wenxuan and Stegen, Roland and von Krbek, Kai and Soria, Rafael and Rochedo, Pedro Rua Rodriguez and Jochem, Patrick},
+  author={Deng, Ying and Cao, Karl-Ki{\^e}n and Hu, Wenxuan and Stegen, Roland and von Krbek, Kai and Soria, Rafael and Rochedo, Pedro Rua Rodriguez and Jochem, Patrick},
   journal={Scientific Data},
   year={2023},
   volume={10},
