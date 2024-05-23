@@ -99,7 +99,7 @@ Each folder is a subcategory presented in the paper. To get the results presente
 
 ## Installation
 
-Have ``conda`` (alternative: minconda, mamba) installed on your operating system. If not, follow the [installation guide](https://docs.conda.io/projects/conda/en/latest/user-guide/install/>).
+Have ``conda`` (alternative: minconda, mamba) installed on your operating system. If not, follow the [installation guide](https://docs.conda.io/projects/conda/en/latest/user-guide/install/).
 
 Download ``Open Brazilian Energy Data`` from our Gitlab repository  
 
